@@ -3,127 +3,89 @@
 <head>
 <meta charset="utf-8">
 <title>骗子酒馆</title>
-<meta name="claude:search" content="骗子酒馆, a single-player bluffing card game in the style of Liar's Bar / Liar's Deck. The player sits at a tavern table with three animal opponents, plays one to three face-down cards claimed as the table rank, and calls liar; whoever loses pulls the trigger in Russian roulette. Illustrated burgundy bar scene, Chinese interface.">
+<meta name="claude:search" content="骗子酒馆, a single-player first-person 3D bluffing card game in the style of Liar's Bar / Liar's Deck. The player sits at a round red table in a dim night tavern, holding a fan of cards, facing a bear, a raccoon and a rabbit with revolvers. Play face-down cards claimed as the table rank or call liar; the loser pulls the trigger. Chinese interface.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@600;700&family=ZCOOL+QingKe+HuangYou&display=swap">
 <style>
-:root{--wall:#5a1526;--deep:#350a17;--felt:#17606b;--felt2:#0f4650;--wood:#a4532f;--wood2:#6f301f;--cream:#fff0d6;--lamp:#ffd27d;--hot:#ff6a4d;
- --show:"ZCOOL KuaiLe","PingFang SC","Microsoft YaHei",sans-serif}
+:root{--yel:#ffd84a;--red:#e0604a;--show:Oswald,"ZCOOL QingKe HuangYou","PingFang SC","Microsoft YaHei",sans-serif}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;background:var(--deep);color:var(--cream);color-scheme:dark;font:16px/1.5 "PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",sans-serif;overflow-x:clip}
-#app{height:100%;min-height:600px;display:grid;grid-template-rows:auto minmax(0,1fr) auto;overflow:hidden;position:relative}
-button{font:inherit;color:inherit;border:0;cursor:pointer;min-height:44px;border-radius:10px;padding:0 16px;background:#7b2438;touch-action:manipulation}
-button:focus-visible{outline:3px solid var(--lamp);outline-offset:2px}
-button:disabled{opacity:.42;cursor:default}
+body{margin:0;background:#0c0a12;color:#fff;color-scheme:dark;font:16px/1.45 "PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",sans-serif;overflow:hidden}
 [hidden]{display:none!important}
-
-header{display:flex;align-items:center;gap:8px;padding:8px max(16px,3vw);background:var(--deep);z-index:3}
-h1{font:400 28px/1 var(--show);margin:0 auto 0 0;white-space:nowrap}
-#info{font-size:14px;white-space:nowrap}
-header button{padding:0 12px;font-size:14px}
-
-#scene{position:relative;background:var(--wall);overflow:hidden}
-#wall{position:absolute;inset:0;width:100%;height:100%}
-#foes{position:absolute;left:50%;bottom:39%;transform:translateX(-50%);width:min(100%,900px);height:58%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;padding:0 6px}
-.foe{position:relative;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center}
-.foe:nth-child(2){transform:translateY(-5%)}.foe:nth-child(2) .say{top:12%}
-.foe>svg{width:min(100%,220px);max-height:calc(100% - 46px);display:block;transition:transform .3s;transform-origin:50% 100%}
-.foe.on>svg{transform:scale(1.07)}
-.say{position:absolute;top:0;max-width:96%;background:var(--cream);color:#35101a;border-radius:14px;padding:5px 11px;font-size:14px;line-height:1.35;z-index:2;opacity:0;transition:opacity .2s;pointer-events:none}
-.say::after{content:"";position:absolute;left:50%;bottom:-7px;margin-left:-7px;border:7px solid transparent;border-bottom:0;border-top-color:var(--cream)}
+#app{position:relative;height:100%;overflow:hidden}
+#view{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#app::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,#0000 55%,#07040cb0)}
+#app>*:not(#view){z-index:2}
+button{font:inherit;color:inherit;border:0;cursor:pointer;min-height:44px;border-radius:8px;padding:0 14px;background:#0c0a12b8;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+button:disabled{opacity:.4;cursor:default}
+#hud{position:absolute;left:0;top:14px;pointer-events:none;text-shadow:0 2px 5px #000}
+#hud h1{font:700 clamp(25px,3vw,36px)/1.1 var(--show);margin:0;padding:0 28px 8px clamp(16px,3.6vw,48px);border-bottom:2px solid #d8bd62;white-space:nowrap}
+#hud h1 b{color:var(--red);font-weight:700}
+#claimBox{display:flex;align-items:center;gap:12px;padding:10px 0 0 clamp(16px,3vw,40px)}
+#rank{flex:none;width:52px;height:64px;background:#efe6d2;color:#a5382f;display:grid;place-items:center;font:700 44px/1 var(--show);text-shadow:none;border-radius:3px}
+#claim{font:600 19px/1.25 var(--show);white-space:pre-line}
+#menu{position:absolute;right:max(12px,1.5vw);top:12px;display:flex;gap:8px;align-items:center;font-size:14px}
+#menu button{font-size:14px}
+#info{text-shadow:0 1px 4px #000;white-space:nowrap}
+#tags{position:absolute;inset:0;pointer-events:none}
+.plate,.say{position:absolute;left:0;top:0;will-change:transform}
+.plate{display:flex;align-items:center;gap:6px;background:#0c0a12c4;border-radius:99px;padding:2px 10px 2px 4px;font-size:14px;white-space:nowrap}
+.plate svg{width:22px;height:22px;flex:none}
+.plate.on{background:var(--yel);color:#1c1a14}
+.plate.out{color:#b9a9a6}
+.say{background:#fff6df;color:#1c1a14;border-radius:12px;padding:5px 11px;font-size:15px;max-width:190px;width:max-content;opacity:0;transition:opacity .2s}
 .say.show{opacity:1}
-#table{position:absolute;left:50%;top:58%;transform:translateX(-50%);width:max(114%,680px);height:78%;border-radius:50%;background:var(--wood);box-shadow:inset 0 -14px 0 var(--wood2),0 -5px 0 #c8743f}
-#table::before{content:"";position:absolute;inset:14px 26px 30px;border-radius:50%;background:radial-gradient(ellipse at 50% 22%,#268492,var(--felt) 45%,var(--felt2));box-shadow:inset 0 7px 0 #0b3942}
-#plates{position:absolute;left:50%;top:61%;transform:translateX(-50%);width:min(100%,900px);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:0 6px}
-.plate{display:grid;justify-items:center;gap:1px;font-size:14px;line-height:1.3;text-align:center}
-.plate:nth-child(2){transform:translateY(-8px)}
-.plate b{padding:1px 12px;border-radius:99px;background:#0b3942}
-.plate.on b{background:var(--lamp);color:#35101a}
-.plate.out{opacity:.55}
-.stat{display:flex;align-items:center;gap:6px}
-.stat svg{width:26px;height:26px}
-.backs{display:flex;height:22px}
-.backs i{width:15px;height:21px;margin-left:-5px;border-radius:3px;background:#b8283f;border:1.5px solid var(--cream)}
-#pile{position:absolute;left:0;right:0;bottom:3%;display:flex;align-items:center;justify-content:center;gap:clamp(12px,3vw,30px);padding:0 12px}
-#rank{flex:none;display:grid;justify-items:center;font-size:14px;line-height:1.2}
-#rank b{font:400 clamp(38px,8vh,60px)/1 var(--show);color:var(--lamp)}
-#played{display:flex;gap:6px;height:clamp(66px,12vh,96px)}
-#played .card{height:100%;width:auto}
-#claim{white-space:pre-line;width:116px;font-size:15px;line-height:1.35}
-
-.card{display:block;aspect-ratio:5/7;border-radius:9px;background:#fffaf0;position:relative;box-shadow:0 3px 0 #0005;padding:0;overflow:hidden;min-height:0}
-.card svg{width:100%;height:100%;display:block}
-.flip{animation:flip .38s backwards}
-@keyframes flip{from{transform:scaleX(0)}}
-.toss{animation:toss .3s backwards}
-@keyframes toss{from{transform:translateY(-60px) rotate(-25deg);opacity:0}}
-
-#me{background:var(--deep);padding:10px max(14px,3vw) max(12px,env(safe-area-inset-bottom));z-index:3}
-#me>div{max-width:900px;margin:auto}
-#tip{min-height:24px;text-align:center;font-size:16px}
-#row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:clamp(8px,2.5vw,28px);align-items:center;padding-top:16px}
-#self{display:grid;justify-items:center;font-size:14px;line-height:1.25}
-#self>svg{width:clamp(56px,11vw,92px);display:block}
-#self .stat{font-size:14px}
-#hand{display:flex;justify-content:center;gap:clamp(4px,1vw,10px);min-height:84px;align-items:end}
-#hand .card{flex:0 1 82px;transition:transform .15s}
-#hand .card:disabled{opacity:1}
-#hand .card.sel{transform:translateY(-14px);box-shadow:0 0 0 3px var(--hot),0 8px 0 #0005}
-#hand .good::after{content:"真";position:absolute;right:3px;top:3px;width:20px;height:20px;border-radius:50%;background:var(--felt);color:#fff;font-size:13px;line-height:20px;text-align:center}
-#acts{display:grid;gap:8px;width:132px}
-#acts button{font:400 20px/1 var(--show);min-height:48px;padding:0 6px}
-#playBtn{background:var(--lamp);color:#35101a}
-#callBtn{background:var(--hot);color:#35101a}
-@media(max-width:620px){
- #row{grid-template-columns:auto minmax(0,1fr)}#hand{grid-column:2}
- #acts{grid-column:1/-1;width:auto;grid-template-columns:1fr 1fr}#acts.one{grid-template-columns:1fr}
- h1{font-size:23px}.say{font-size:13px;padding:4px 8px}#claim{width:104px;font-size:14px}
- .foe:nth-child(2){transform:translateY(-9%)}
+#tip{position:absolute;left:50%;transform:translateX(-50%);bottom:10px;width:min(56vw,680px);text-align:center;color:var(--yel);font-weight:800;font-size:clamp(18px,2.2vw,27px);line-height:1.25;-webkit-text-stroke:5px #14100a;paint-order:stroke fill;pointer-events:none}
+#self{position:absolute;left:max(16px,2vw);bottom:22px;display:flex;align-items:center;gap:8px;background:#0c0a12b8;border-radius:10px;padding:6px 12px 6px 6px;font-size:14px;line-height:1.3}
+#self svg{width:38px;height:38px}
+#acts{position:absolute;right:max(16px,2vw);bottom:20px;display:grid;gap:8px}
+#acts button{display:flex;align-items:center;justify-content:space-between;gap:14px;font-size:20px;font-weight:700;min-width:150px;min-height:50px}
+#acts kbd{font:700 13px/1 var(--show);color:var(--yel);border:2px solid var(--yel);border-radius:6px;padding:5px 7px}
+#callBtn:not(:disabled){background:#a5382f}
+#hand button{position:absolute;width:1px;height:1px;min-height:0;padding:0;overflow:hidden;clip-path:inset(50%)}
+#duel{position:absolute;inset:0;pointer-events:none;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:10px;padding:0 16px max(9vh,56px);text-align:center;background:linear-gradient(#0000 52%,#07040ce0);text-shadow:0 2px 8px #000}
+#duel h2{font:700 clamp(34px,6vw,62px)/1.1 var(--show);margin:0}
+#duel p{margin:0;font-size:18px}
+#dBtns{min-height:54px}#dBtns:empty{display:none}
+#duel button{pointer-events:auto;font-size:21px;font-weight:700;min-height:54px;padding:0 28px;background:var(--yel);color:#1c1a14;text-shadow:none}
+#duel.bang{animation:boom .6s}#duel.bang h2{color:var(--red)}
+#duel.mydeath{background:#2a0508e6;justify-content:center}
+#duel.end{background:#07040cc4;justify-content:center}
+@keyframes boom{0%{background-color:#a04a22}}
+.busy #tip,.busy #acts,.busy #self{visibility:hidden}
+@media(max-width:700px){
+ #acts{left:12px;right:12px;bottom:12px;grid-template-columns:1fr 1fr}
+ #acts button{min-width:0;justify-content:center}#acts kbd{display:none}
+ #tip{bottom:74px;width:calc(100% - 24px);font-size:18px}
+ #self{left:12px;bottom:112px;padding:3px 8px 3px 3px;font-size:13px}#self svg{width:26px;height:26px}#self span{display:none}
+ #menu{flex-wrap:wrap;justify-content:flex-end;width:150px;gap:6px}#info{order:3}#claim{font-size:17px}
+ .plate{font-size:13px;gap:4px;padding:1px 7px 1px 2px}.plate svg{width:18px;height:18px}.say{font-size:14px;max-width:150px}
 }
-
-#duel{position:absolute;inset:0;z-index:5;background:#240610;display:grid;place-content:center;justify-items:center;gap:8px;padding:16px;text-align:center}
-#duel h2{font:400 clamp(28px,6vw,46px)/1.15 var(--show);margin:0}
-#duel p{margin:0}
-#stage{display:flex;align-items:center;justify-content:center;width:min(94vw,640px)}
-#stage>svg:first-child{width:40%}#stage>svg:last-child{width:60%}
-#duel.wait #gun{animation:shake .16s infinite alternate}
-@keyframes shake{from{transform:translate(-1px,1px)}to{transform:translate(2px,-1px)}}
-#duel .flash{opacity:0}
-#duel.bang{animation:boom .5s}#duel.bang .flash{opacity:1}
-#duel.bang #gun{transform:rotate(9deg)}
-@keyframes boom{0%{background:#8a3a22}}
-#duel button{font:400 22px/1 var(--show);min-height:54px;padding:0 30px;background:var(--hot);color:#35101a}
-#duel .again{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;min-height:54px}
-
-.dead .eyes,.x{display:none}.dead .x{display:inline}
-.dead{filter:grayscale(.9) brightness(.65)}
-.foe.dead{filter:none}.foe.dead>svg{filter:grayscale(.9) brightness(.65);transform:translateY(16%) rotate(-7deg)}
-.sweat{opacity:0}.nervous .sweat{opacity:1;animation:drip 1s infinite}
-@keyframes drip{from{transform:translateY(-6px)}to{transform:translateY(12px);opacity:0}}
-
-dialog{background:var(--cream);color:#35101a;color-scheme:light;border:0;border-radius:18px;padding:22px;width:min(560px,calc(100vw - 32px));max-height:86vh;overflow:auto}
-dialog::backdrop{background:#240610cc}
-dialog h2{font:400 30px/1.1 var(--show);margin:0 0 10px}
+/* 没有 WebGL 时仍可用文字牌游玩 */
+.flat .plate{position:static;display:inline-flex;margin:4px}.flat .say{position:static;display:none}.flat .say.show{display:block;margin:4px auto}
+.flat #tags{inset:32% 0 auto;text-align:center}
+.flat #hand{position:absolute;left:0;right:0;bottom:170px;display:flex;justify-content:center;gap:6px}
+.flat #hand button{position:static;width:54px;height:76px;clip-path:none;background:#efeade;color:#1c1a14;font-size:20px}.flat #hand button[aria-pressed=true]{background:var(--yel);transform:translateY(-10px)}
+dialog{background:#fff6df;color:#1c1a14;color-scheme:light;border:0;border-radius:14px;padding:22px;width:min(560px,calc(100vw - 32px));max-height:86vh;overflow:auto}
+dialog::backdrop{background:#07040cc4}
+dialog h2{font:700 30px/1.1 var(--show);margin:0 0 10px}
 dialog ul{padding-left:1.2em;margin:0 0 16px}dialog li{margin:6px 0}
-dialog button{background:var(--wall);color:var(--cream)}
+dialog button{background:#a5382f;color:#fff}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <div id="app">
- <header><h1>骗子酒馆</h1><span id="info"></span><button id="sndBtn" aria-pressed="true">声音：开</button><button id="ruleBtn">规则</button></header>
- <main id="scene">
-  <svg id="wall" preserveAspectRatio="xMidYMin slice" viewBox="0 0 1200 520" aria-hidden="true"></svg>
-  <div id="foes"></div><div id="table"></div><div id="plates"></div>
-  <div id="pile"><div id="rank"></div><div id="played"></div><div id="claim"></div></div>
- </main>
- <section id="me" aria-label="你的手牌"><div>
-  <div id="tip" role="status"></div>
-  <div id="row"><div id="self"></div><div id="hand"></div>
-   <div id="acts"><button id="playBtn">出牌</button><button id="callBtn">骗子！</button><button id="fastBtn" hidden>快进到结局</button><button id="newBtn" hidden>重开一局</button></div></div>
- </div></section>
- <div id="duel" hidden><h2 id="dTitle"></h2><p id="dText" role="status"></p><div id="stage"></div><div class="again" id="dBtns"></div></div>
+ <canvas id="view" aria-label="第一人称牌桌，拖动可以环顾四周"></canvas>
+ <div id="hud"><h1><b id="rname"></b><span>之桌</span></h1><div id="claimBox"><div id="rank"></div><div id="claim"></div></div></div>
+ <div id="menu"><span id="info"></span><button id="sndBtn"></button><button id="ruleBtn">规则</button></div>
+ <div id="tags"></div>
+ <div id="hand" role="group" aria-label="你的手牌"></div>
+ <div id="self"></div>
+ <div id="tip" role="status"></div>
+ <div id="acts"><button id="playBtn"><span id="playTxt">出牌</span><kbd>ENTER</kbd></button><button id="callBtn">骗子！<kbd>SPACE</kbd></button><button id="fastBtn" hidden>快进到结局</button><button id="newBtn" hidden>重开一局</button></div>
+ <div id="duel" hidden><h2 id="dTitle"></h2><p id="dText" role="status"></p><div id="dBtns"></div></div>
 </div>
 <dialog id="rules"><h2>怎么玩</h2><ul>
  <li>牌堆 20 张：K、Q、A 各 6 张，小丑 2 张。每轮每人发 5 张，并随机定一种「本轮牌」。</li>
@@ -133,65 +95,36 @@ dialog button{background:var(--wall);color:var(--cream)}
  <li>手牌出完就安全观望，除非最后一手被质疑。只剩一人有牌时，这个人必须质疑。</li>
  <li>活到最后的人获胜。</li>
  <li>留意对手的汗：心虚的人更容易冒汗，但老实人偶尔也会紧张。</li>
- </ul><p>键盘：1–5 选牌，回车出牌，空格喊骗子。</p><button id="closeBtn">开始喝酒</button></dialog>
+ </ul><p>键盘：1–5 选牌，回车出牌，空格喊骗子。拖动画面可以环顾四周。</p><button id="closeBtn">开始喝酒</button></dialog>
 
+<script src="three.min.js"></script>
 <script src="engine.js"></script>
+<script src="scene.js"></script>
 <script>
 {
 const E = Engine, $ = id => document.getElementById(id);
-const NAMES = ['你', '老熊', '阿浣', '白牙'], KINDS = ['fox', 'bear', 'coon', 'rabbit'];
-const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const NAMES = ['你', '老熊', '阿浣', '白牙'], RNAME = { K: '国王', Q: '皇后', A: '王牌' };
 let S, sel = new Set(), timer, fast = false, nervous = [], says = {}, duelOpen = false, stats = { w: 0, g: 0 }, sound = true;
 try { stats = JSON.parse(localStorage.getItem('liar-stats')) || stats; sound = localStorage.getItem('liar-sound') !== '0'; } catch {}
 const save = () => { try { localStorage.setItem('liar-stats', JSON.stringify(stats)); localStorage.setItem('liar-sound', sound ? '1' : '0'); } catch {} };
 const pick = a => a[Math.floor(Math.random() * a.length)];
-
-/* ---------- 图 ---------- */
-const LOOK = {
- fox: { fur: '#ec7a35', dark: '#b9501f', coat: '#2d7f8a', ears: '<path d="M52 82 44 18 92 54Z M148 82 156 18 108 54Z" fill="#ec7a35"/><path d="M58 68 54 34 80 56Z M142 68 146 34 120 56Z" fill="#54202a"/>',
-  face: '<path d="M50 104Q70 100 100 128Q130 100 150 104Q140 148 100 154Q60 148 50 104Z" fill="#fff0d6"/>', hat: '' },
- bear: { fur: '#9a5a36', dark: '#6d3a22', coat: '#d9a441', ears: '<circle cx="56" cy="62" r="19" fill="#9a5a36"/><circle cx="144" cy="62" r="19" fill="#9a5a36"/><circle cx="56" cy="62" r="9" fill="#5b2c1b"/><circle cx="144" cy="62" r="9" fill="#5b2c1b"/>',
-  face: '<ellipse cx="100" cy="126" rx="30" ry="22" fill="#dcae7e"/>', hat: '<path d="M62 60Q60 14 100 14T138 60Z" fill="#2b1420"/><path d="M100 14Q140 14 138 60H118Q124 26 100 14Z" fill="#170a12"/><path d="M61 50H139V60H61Z" fill="#ff6a4d"/><rect x="42" y="58" width="116" height="10" rx="5" fill="#2b1420"/>' },
- coon: { fur: '#a9a4ac', dark: '#746d7a', coat: '#c93a4b', ears: '<path d="M50 78Q38 32 60 32Q82 36 88 56Z M150 78Q162 32 140 32Q118 36 112 56Z" fill="#a9a4ac"/><path d="M56 66Q50 44 62 44 72 48 76 58Z M144 66Q150 44 138 44 128 48 124 58Z" fill="#40343f"/>',
-  face: '<path d="M46 98Q70 72 100 98Q130 72 154 98Q146 126 122 118 106 112 100 110 94 112 78 118 54 126 46 98Z" fill="#40343f"/><ellipse cx="100" cy="129" rx="24" ry="17" fill="#f3ecec"/>', hat: '<path d="M92 56 100 86 108 56Z" fill="#40343f"/>' },
- rabbit: { fur: '#fff3ea', dark: '#dcbfb9', coat: '#6b3a78', ears: '<path d="M62 74Q34-4 62 0 90 6 92 62Z M108 62Q112 6 140 0 168-4 138 74Z" fill="#fff3ea"/><path d="M68 62Q52 14 64 14 78 18 82 58Z M118 58Q122 18 136 14 148 14 132 62Z" fill="#f29a9a"/>',
-  face: '<path d="M91 136H109V152Q104 156 100 152 96 156 91 152Z" fill="#fff" stroke="#b79" stroke-width="1.5"/>', hat: '<path d="M46 74 156 98" stroke="#35101a" stroke-width="5"/><ellipse cx="124" cy="98" rx="17" ry="16" fill="#35101a"/>' },
-};
-function animal(kind) {
- const L = LOOK[kind], patch = kind === 'rabbit', lid = kind === 'bear' ? 5 : 0;
- const eye = (x) => `<ellipse cx="${x}" cy="98" rx="10" ry="11" fill="#fff"/><circle cx="${x}" cy="100" r="6" fill="#241018"/><circle cx="${x + 2}" cy="97" r="2" fill="#fff"/><path d="M${x - 12} 87H${x + 12}V${91 + lid}H${x - 12}Z" fill="${kind === 'coon' ? '#40343f' : L.fur}"/>`;
- const cross = x => `<path d="M${x - 8} 90 ${x + 8} 106M${x + 8} 90 ${x - 8} 106" stroke="${kind === 'coon' ? '#fff' : '#241018'}" stroke-width="5" stroke-linecap="round"/>`;
- return `<svg viewBox="0 0 200 230" aria-hidden="true"><path d="M14 230Q16 168 74 152H126Q184 168 186 230Z" fill="${L.coat}"/><path d="M126 152Q184 168 186 230H138Q146 186 126 152Z" fill="#0003"/><path d="M74 152 100 206 126 152Z" fill="#fff0d6"/><path d="M74 150 60 178 92 196 100 206Z M126 150 140 178 108 196 100 206Z" fill="${L.coat}" stroke="#0004" stroke-width="2"/><path d="M80 160 100 168 120 160V180L100 172 80 180Z" fill="#35101a"/>
- ${L.ears}<ellipse cx="100" cy="102" rx="55" ry="51" fill="${L.fur}"/><path d="M121 55Q155 68 155 102T112 152Q142 128 138 98 136 72 121 55Z" fill="${L.dark}"/><path d="M58 82Q68 60 90 56" stroke="#fff6" stroke-width="5" fill="none" stroke-linecap="round"/>${L.face}
- <g class="eyes">${eye(77)}${patch ? '' : eye(123)}</g><g class="x">${cross(77)}${patch ? '' : cross(123)}</g>
- ${L.hat}<path d="M90 118H110Q108 130 100 130T90 118Z" fill="${patch ? '#e77f86' : '#241018'}"/>${patch ? '' : '<path d="M100 130V137M84 138Q100 148 118 134" stroke="#241018" stroke-width="3" fill="none" stroke-linecap="round"/>'}
- <path class="sweat" d="M160 74Q174 94 160 98 146 94 160 74Z" fill="#9fe3f2"/></svg>`;
-}
-const cyl = n => `<svg viewBox="0 0 40 40" role="img" aria-label="已空 ${n} 膛"><circle cx="20" cy="20" r="19" fill="#c9c2c6"/>${[0, 1, 2, 3, 4, 5].map(i => { const a = i * Math.PI / 3 - Math.PI / 2; return `<circle cx="${20 + 11.5 * Math.cos(a)}" cy="${20 + 11.5 * Math.sin(a)}" r="4.6" fill="${i < n ? '#ff6a4d' : '#3a2b33'}"/>`; }).join('')}<circle cx="20" cy="20" r="3" fill="#3a2b33"/></svg>`;
-const gun = '<svg id="gun" viewBox="0 0 360 220" aria-hidden="true"><path class="flash" d="M62 66 4 36 34 66 0 82 34 94 8 130Z" fill="#ffd27d"/><path d="M64 50H210V82H64Z" fill="#b9b1b8"/><path d="M64 70H210V82H64Z" fill="#7d737d"/><path d="M70 40H82V50H70Z" fill="#7d737d"/><path d="M100 82H200V92H112Z" fill="#7d737d"/><path d="M190 44H282L300 84 270 116H190Z" fill="#91878f"/><rect x="186" y="42" width="72" height="62" rx="12" fill="#d5ced2"/><path d="M186 78H258V92Q258 104 246 104H198Q186 104 186 92Z" fill="#91878f"/><path d="M194 56H250M194 73H250M194 90H250" stroke="#5a505a" stroke-width="6" stroke-linecap="round"/><path d="M276 48 298 26 308 34 292 62Z" fill="#7d737d"/><path d="M212 112Q208 152 244 148 262 144 262 114" fill="none" stroke="#91878f" stroke-width="8"/><path d="M236 112Q228 126 238 138" fill="none" stroke="#d5ced2" stroke-width="7" stroke-linecap="round"/><path d="M262 100 300 80Q318 130 342 190 332 212 298 208 286 150 262 122Z" fill="#a4532f"/><path d="M300 80Q318 130 342 190 338 200 326 206 312 140 290 86Z" fill="#6f301f"/><circle cx="302" cy="150" r="6" fill="#ffd27d"/></svg>';
-const ART = {
- K: ['#8f1d37', 'K', '<path d="M24 72 18 42 36 56 50 34 64 56 82 42 76 72Z M25 78H75V86H25Z"/>'],
- Q: ['#17606b', 'Q', '<path d="M50 30 74 60 50 92 26 60Z"/><path d="M50 44 63 60 50 78 37 60Z" fill="#fffaf0"/>'],
- A: ['#2b1420', 'A', '<path d="M50 28Q82 54 80 68 74 84 54 72L60 92H40L46 72Q26 84 20 68 18 54 50 28Z"/>'],
- J: ['#d8452b', '丑', '<path d="M22 76 14 40 36 54 50 28 64 54 86 40 78 76Z"/><circle cx="14" cy="39" r="6"/><circle cx="50" cy="27" r="6"/><circle cx="86" cy="39" r="6"/><rect x="20" y="80" width="60" height="9" rx="4"/>'],
-};
-const face = c => { const [f, t, g] = ART[c]; return `<svg viewBox="0 0 100 140" aria-hidden="true"><g fill="${f}"><text x="9" y="31" font-size="28" font-weight="700">${t}</text><text x="-91" y="-109" font-size="28" font-weight="700" transform="rotate(180)">${t}</text><g transform="translate(0 11)">${g}</g></g></svg>`; };
-const back = '<svg viewBox="0 0 100 140" aria-hidden="true"><rect x="6" y="6" width="88" height="128" rx="7" fill="#b8283f"/><path d="M50 20 82 70 50 120 18 70Z" fill="none" stroke="#fff0d6" stroke-width="4"/><circle cx="50" cy="70" r="13" fill="#ffd27d"/></svg>';
 const cname = c => c === 'J' ? '小丑' : c;
+const cyl = n => `<svg viewBox="0 0 40 40" role="img" aria-label="已空 ${n} 膛"><circle cx="20" cy="20" r="19" fill="#c9c2c6"/>${[0, 1, 2, 3, 4, 5].map(i => { const a = i * Math.PI / 3 - Math.PI / 2; return `<circle cx="${20 + 11.5 * Math.cos(a)}" cy="${20 + 11.5 * Math.sin(a)}" r="4.6" fill="${i < n ? '#ff6a4d' : '#3a2b33'}"/>`; }).join('')}<circle cx="20" cy="20" r="3" fill="#3a2b33"/></svg>`;
 
-{ // 酒架和吊灯
- const cs = ['#d8452b', '#d9a441', '#2d7f8a', '#8d4a86', '#e8b7a0', '#7a8f3c'];
- let b = '';
- for (const [y, off] of [[170, 0], [330, 3]]) {
-  for (let i = 0; i < 27; i++) {
-   const x = 14 + i * 44.5, k = (i * 7 + off) % 5, h = 62 + k * 9, c = cs[(i * 5 + off + (i >> 2)) % 6];
-   b += `<path d="M${x} ${y}V${y - h + 24}Q${x} ${y - h + 12} ${x + 9} ${y - h + 8}V${y - h - 12}H${x + 19}V${y - h + 8}Q${x + 28} ${y - h + 12} ${x + 28} ${y - h + 24}V${y}Z" fill="${c}"/><path d="M${x + 5} ${y - 8}V${y - h + 26}" stroke="#fff5" stroke-width="4"/><rect x="${x}" y="${y - 34}" width="28" height="18" fill="#fff0d6"/>`;
-  }
-  b += `<rect y="${y}" width="1200" height="13" fill="#a4532f"/><rect y="${y + 13}" width="1200" height="9" fill="#3d0d1a"/>`;
+$('tags').innerHTML = [1, 2, 3].map(i => `<div class="plate" id="plate${i}"></div><div class="say" id="say${i}"></div>`).join('');
+// 名牌和气泡跟着 3D 角色走
+function follow() {
+ const w = $('app').clientWidth, narrow = w < 700;
+ for (const i of [1, 2, 3]) {
+  const p = $('plate' + i), a = Table3D.anchor(i, 'plate'), b = $('say' + i), q = Table3D.anchor(i, 'head');
+  const put = (el, x, y) => { el.style.transform = `translate(${Math.round(Math.min(w - el.offsetWidth - 6, Math.max(6, x - el.offsetWidth / 2)))}px,${Math.round(y)}px)`; };
+  p.style.visibility = a.off || duelOpen || S.phase !== 'turn' ? 'hidden' : ''; put(p, a.x, a.y);
+  put(b, q.x, Math.max(narrow ? 150 : i === 1 ? 160 : 70, q.y - b.offsetHeight - 6));
  }
- $('wall').innerHTML = `<defs><linearGradient id="ray" x2="0" y2="1"><stop stop-color="#ffd27d" stop-opacity=".62"/><stop offset="1" stop-color="#ffd27d" stop-opacity="0"/></linearGradient></defs><rect width="1200" height="520" fill="#5a1526"/><g opacity=".5">${b}</g><path d="M530 62 230 520H970L670 62Z" fill="url(#ray)"/><path d="M597 0H603V20H597Z" fill="#240610"/><path d="M520 64Q530 20 600 18 670 20 680 64Z" fill="#17606b"/><path d="M600 18Q670 20 680 64H640Q636 30 600 18Z" fill="#0f4650"/><ellipse cx="600" cy="64" rx="80" ry="9" fill="#fff0d6"/>`;
 }
-$('foes').innerHTML = [1, 2, 3].map(i => `<div class="foe" id="foe${i}"><div class="say" id="say${i}"></div>${animal(KINDS[i])}</div>`).join('');
+const has3D = Table3D.init($('view'), { onframe: () => S && follow(), onpick: i => toggle(i) });
+if (!has3D) $('app').classList.add('flat');
+document.fonts?.load?.('700 70px Oswald').then(() => { if (has3D) { Table3D.redrawCards(); if (S) render(); } }).catch(() => {});
 
 /* ---------- 声音 ---------- */
 let ac;
@@ -216,28 +149,27 @@ const line = (k, o = {}) => pick(LINES[k]).replace('{n}', o.n).replace('{t}', S.
 function say(p, t) { if (p) says = { [p]: t }; }
 const showCards = () => S.phase === 'reveal' || S.phase === 'shot';
 
-function render(anim) {
- const me = S.players[0], mine = S.phase === 'turn' && S.turn === 0, must = mine && E.mustCall(S);
+
+function render() {
+ const me = S.players[0], mine = S.phase === 'turn' && S.turn === 0, must = mine && E.mustCall(S), L = S.last, open = showCards();
  $('info').textContent = `第 ${S.round} 轮 · 胜 ${stats.w}/${stats.g}`;
  $('sndBtn').textContent = '声音：' + (sound ? '开' : '关'); $('sndBtn').setAttribute('aria-pressed', sound);
  for (const i of [1, 2, 3]) {
-  const p = S.players[i], on = S.phase === 'turn' && S.turn === i;
-  $('foe' + i).className = 'foe' + (on ? ' on' : '') + (p.alive ? '' : ' dead') + (p.alive && nervous[i] ? ' nervous' : '');
-  $('say' + i).textContent = says[i] || $('say' + i).textContent; $('say' + i).classList.toggle('show', !!says[i]);
+  const p = S.players[i];
+  $('plate' + i).className = 'plate' + (S.phase === 'turn' && S.turn === i ? ' on' : '') + (p.alive ? '' : ' out');
+  $('plate' + i).innerHTML = p.alive ? `${cyl(p.shots)}<b>${NAMES[i]}</b><span>${p.hand.length} 张</span>` : `&nbsp;${NAMES[i]} 已出局`;
+  if (says[i]) $('say' + i).textContent = says[i];
+  $('say' + i).classList.toggle('show', !!says[i] && !duelOpen);
  }
- $('plates').innerHTML = [1, 2, 3].map(i => { const p = S.players[i], on = S.phase === 'turn' && S.turn === i;
-  return `<div class="plate${on ? ' on' : ''}${p.alive ? '' : ' out'}"><b>${NAMES[i]}</b><div class="stat">${p.alive ? `${cyl(p.shots)}<span>${p.shots}/6</span>` : '已出局'}</div><div class="backs" role="img" aria-label="剩 ${p.hand.length} 张牌">${'<i></i>'.repeat(p.hand.length)}</div></div>`; }).join('');
- $('rank').innerHTML = `本轮牌<b>${S.table}</b>`;
- const L = S.last, open = showCards();
- $('played').innerHTML = L ? L.cards.map((c, i) => `<div class="card ${anim || ''}" style="animation-delay:${i * .12}s"${open ? ` role="img" aria-label="${cname(c)}"` : ''}>${open ? face(c) : back}</div>`).join('') : '';
- $('claim').textContent = !L ? '还没人出牌' : open ? (S.result.lie ? '有假牌！' : '全是真的！') : `${NAMES[L.p]}声称\n${L.cards.length} 张 ${S.table}`;
- $('self').className = me.alive ? '' : 'dead';
- $('self').innerHTML = `${animal('fox')}<div class="stat">${cyl(me.shots)}<span>${me.shots}/6</span></div>`;
- $('hand').innerHTML = me.hand.map((c, i) => `<button class="card${sel.has(i) ? ' sel' : ''}${E.isGood(c, S.table) ? ' good' : ''}" data-i="${i}" aria-pressed="${sel.has(i)}" aria-label="${cname(c)}${E.isGood(c, S.table) ? '，真牌' : '，假牌'}"${mine && !must ? '' : ' disabled'}>${face(c)}</button>`).join('');
+ $('rname').textContent = RNAME[S.table]; $('rank').textContent = S.table;
+ $('claim').textContent = !L ? '等待第一手牌' : open ? `${S.result.lie ? '有假牌！' : '全是真的！'}\n翻开 ${L.cards.map(cname).join(' ')}` : `${NAMES[L.p]}声称\n${L.cards.length} 张 ${S.table}`;
+ $('self').innerHTML = `${cyl(me.shots)}<div><span>你的左轮<br></span>已空 ${me.shots}/6</div>`;
+ $('hand').innerHTML = me.hand.map((c, i) => `<button data-i="${i}" aria-pressed="${sel.has(i)}" aria-label="${cname(c)}${E.isGood(c, S.table) ? '，真牌' : '，假牌'}"${mine && !must ? '' : ' disabled'}>${cname(c)}</button>`).join('');
  $('playBtn').hidden = $('callBtn').hidden = !me.alive;
- $('playBtn').disabled = !mine || must || !sel.size; $('playBtn').textContent = sel.size ? `出 ${sel.size} 张` : '出牌';
+ $('playBtn').disabled = !mine || must || !sel.size; $('playTxt').textContent = sel.size ? `出 ${sel.size} 张` : '出牌';
  $('callBtn').disabled = !mine || !E.canCall(S);
  $('fastBtn').hidden = me.alive || fast || S.phase === 'over'; $('newBtn').hidden = me.alive;
+ $('app').classList.toggle('busy', duelOpen);
  $('tip').textContent =
   S.phase === 'over' ? `${NAMES[S.winner]}活到了最后` :
   S.phase !== 'turn' ? `${NAMES[S.result.accuser]}喊了骗子，${S.result.lie ? `${NAMES[S.result.accused]}确实在说谎` : `但${NAMES[S.result.accused]}说的是真话`}` :
@@ -245,14 +177,15 @@ function render(anim) {
   must ? '只剩你有牌，必须质疑' :
   mine ? (L ? `轮到你：出牌，或质疑${NAMES[L.p]}` : `你先出：选 1–3 张，当作 ${S.table} 打出`) :
   me.hand.length ? `等${NAMES[S.turn]}决定…` : `你的牌出完了，等${NAMES[S.turn]}决定…`;
+ if (has3D) Table3D.sync(S, { aim: duelOpen && S.result ? S.result.loser : null, nervous, sel, active: mine && !must, isGood: c => E.isGood(c, S.table) });
 }
 
 /* ---------- 流程 ---------- */
 const wait = (f, ms) => { clearTimeout(timer); timer = setTimeout(f, fast ? Math.min(ms, 160) : ms); };
-function go(anim) {
- clearTimeout(timer); render(anim);
- if (S.phase === 'turn') { closeDuel(); if (S.turn !== 0) wait(botTurn, 1300 + Math.random() * 1200); }
- else if (S.phase === 'reveal') { if (duelOpen) duel(); else wait(duel, 2300); }
+function go() {
+ clearTimeout(timer);
+ if (S.phase === 'turn') { closeDuel(); render(); if (S.turn !== 0) wait(botTurn, 1300 + Math.random() * 1200); }
+ else if (S.phase === 'reveal') { render(); if (duelOpen) duel(); else wait(duel, 2600); }
  else if (S.phase === 'shot') { duel(); wait(() => { E.nextRound(S); sel.clear(); nervous = []; says = {}; if (S.phase === 'over') finish(); SFX.card(); go(); }, 1900); }
  else ending();
 }
@@ -262,41 +195,38 @@ function botTurn() {
  E.play(S, id, d.play);
  const lie = S.last.cards.some(c => !E.isGood(c, S.table));
  nervous = []; nervous[id] = Math.random() < (lie ? .55 : .2); // 冒汗只是线索，不是答案
- say(id, line('play', { n: d.play.length })); SFX.card(); go('toss');
+ say(id, line('play', { n: d.play.length })); SFX.card(); go();
 }
-function doCall(id) { E.call(S, id); sel.clear(); says = {}; say(id, line('call')); SFX.call(); go('flip'); }
+function doCall(id) { E.call(S, id); sel.clear(); says = {}; say(id, line('call')); SFX.call(); go(); }
 function userPlay() {
  if ($('playBtn').disabled || duelOpen) return;
- E.play(S, 0, [...sel]); sel.clear(); says = {}; nervous = []; SFX.card(); go('toss');
+ E.play(S, 0, [...sel]); sel.clear(); says = {}; nervous = []; SFX.card(); go();
 }
 function userCall() { if (!$('callBtn').disabled && !duelOpen) doCall(0); }
 function toggle(i) {
  if (S.phase !== 'turn' || S.turn !== 0 || E.mustCall(S) || !(i in S.players[0].hand)) return;
  if (!sel.delete(i)) { if (sel.size === E.MAX_PLAY) { $('tip').textContent = '一次最多出 3 张'; return; } sel.add(i); }
  render();
- document.querySelector(`#hand [data-i="${i}"]`).focus({ preventScroll: true });
+ document.querySelector(`#hand [data-i="${i}"]`)?.focus({ preventScroll: true });
 }
-function openDuel(cls, who, title, text) {
+function openDuel(cls, title, text) {
  duelOpen = true; $('duel').hidden = false; $('duel').className = cls;
- $('stage').innerHTML = animal(KINDS[who]) + (cls === 'end' ? '' : gun);
- if (cls === 'bang' || (cls === 'end' && !S.players[who].alive)) $('stage').firstChild.classList.add('dead');
- if (cls === 'wait') $('stage').firstChild.classList.add('nervous');
- $('dTitle').textContent = title; $('dText').textContent = text; $('dBtns').innerHTML = '';
+ $('dTitle').textContent = title; $('dText').textContent = text; $('dBtns').innerHTML = ''; render();
 }
 function closeDuel() { duelOpen = false; $('duel').hidden = true; }
 function duel() {
  const id = S.result.loser, p = S.players[id];
  if (S.phase === 'reveal') {
-  openDuel('wait', id, id ? `${NAMES[id]}举起了枪` : '该你开枪了', p.shots === 5 ? '最后一膛，必中' : `这一枪中弹的概率：1/${6 - p.shots}`);
+  openDuel('wait', id ? `${NAMES[id]}举起了枪` : '该你开枪了', p.shots === 5 ? '最后一膛，必中' : `这一枪中弹的概率：1/${6 - p.shots}`);
   if (id === 0) { $('dBtns').innerHTML = '<button id="pullBtn">扣动扳机</button>'; $('pullBtn').onclick = shoot; $('pullBtn').focus(); }
-  else wait(shoot, 1700);
- } else openDuel(S.shot.dead ? 'bang' : 'miss', id, S.shot.dead ? '砰！' : '咔。空枪', S.shot.dead ? `${NAMES[id]}出局了` : id ? line('safe') : `你还活着。已经空了 ${p.shots} 膛`);
+  else wait(shoot, 2000);
+ } else openDuel(S.shot.dead ? (id ? 'bang' : 'bang mydeath') : 'miss', S.shot.dead ? '砰！' : '咔。空枪', S.shot.dead ? `${NAMES[id]}出局了` : id ? line('safe') : `你还活着。已经空了 ${p.shots} 膛`);
 }
-function shoot() { if (S.phase !== 'reveal') return; E.pull(S); S.shot.dead ? SFX.bang() : SFX.click(); go(); }
+function shoot() { if (S.phase !== 'reveal') return; E.pull(S); if (S.shot.dead) { SFX.bang(); if (has3D) Table3D.bang(S.shot.p); } else SFX.click(); go(); }
 function finish() { stats.g++; if (S.winner === 0) stats.w++; save(); }
 function ending() {
  fast = false;
- openDuel('end', S.winner, S.winner === 0 ? '你活到了最后！' : `${NAMES[S.winner]}赢了`, S.winner === 0 ? `撑过 ${S.round} 轮，今晚的酒他们请` : '下次说谎的时候，手别抖');
+ openDuel('end', S.winner === 0 ? '你活到了最后！' : `${NAMES[S.winner]}赢了`, S.winner === 0 ? `撑过 ${S.round} 轮，今晚的酒他们请` : '下次说谎的时候，手别抖');
  $('dBtns').innerHTML = '<button id="againBtn">再来一局</button>'; $('againBtn').onclick = () => start(Math.floor(Math.random() * 4)); $('againBtn').focus();
 }
 function start(first) { clearTimeout(timer); fast = false; sel.clear(); says = {}; nervous = []; closeDuel(); S = E.newGame(Math.random, first); SFX.card(); go(); }
@@ -309,7 +239,7 @@ $('sndBtn').onclick = () => { sound = !sound; save(); $('sndBtn').textContent = 
 $('ruleBtn').onclick = () => $('rules').showModal(); $('closeBtn').onclick = () => $('rules').close();
 addEventListener('keydown', e => {
  if ($('rules').open || duelOpen || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
- const onCtl = e.target.closest?.('button:not(.card)');
+ const onCtl = e.target.closest?.('button:not([data-i])');
  if (/^[1-5]$/.test(e.key)) toggle(e.key - 1);
  else if (e.key === 'Enter' && !onCtl && sel.size) { e.preventDefault(); userPlay(); }
  else if (e.key === ' ' && !onCtl) { e.preventDefault(); userCall(); }
