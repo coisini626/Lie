@@ -135,7 +135,7 @@ function makeFoe(c, i) {
   f.qAim = turn(0, .32, c.tilt ?? .06); const barrel = V(1, 0, 0).applyQuaternion(f.qAim); // tilt：胳膊短的从下往上斜着举
   f.gunAim = V(-c.temple[0] * c.scale, (c.temple[1] - c.joints.hips[1]) * c.scale + c.hipY, c.temple[2] * c.scale + c.z).addScaledVector(barrel, c.tilt ? -.39 : -.42);
   f.drop = add(b.bone.head, BALL, mat('#a9e4f5', { roughness: .1, emissive: '#3c7f95' }), [0, 0, 0], [.013, .021, .011]); f.drop.visible = false;
-  const wood = mat('#4b2a1b'); for (const s of [-1, 0, 1]) add(g, new T3.BoxGeometry(.07, 1.1, .04), wood, [s * .26, -.12, -.42]); add(g, new T3.BoxGeometry(.72, .13, .05), wood, [0, .42, -.42]); // 椅背
+  const wood = mat('#4b2a1b'); for (const s of [-1, 0, 1]) add(g, new T3.BoxGeometry(.07, 1.1, .04), wood, [s * .26, -.12, -.42]); add(g, new T3.BoxGeometry(.72, .13, .05), wood, [0, .42, -.42]); add(g, new T3.BoxGeometry(.74, .07, .74), wood, [0, c.hipY - .24, -.06]); for (const x of [-.32, .32]) for (const z of [-.38, .26]) add(g, new T3.BoxGeometry(.06, .7, .06), wood, [x, c.hipY - .6, z]); // 椅背
   return f;
 }
 function foeCards(f, n) {
@@ -304,17 +304,15 @@ function makeMine() {
 // 按人数和画面宽高比安排桌子大小、镜头和座位
 function place() {
   const dom = R.domElement; W = dom.clientWidth || 1; H = dom.clientHeight || 1; R.setSize(W, H, false);
-  const a = W / H, n = foes.length, size = a < 1 && n <= 3 ? .8 : 1; cam.aspect = a; cam.userData.fov = clamp(mix(76, 57, (a - .5) / .9), 57, 76); basePitch = a < 1 ? .4 : .34;
-  RIM = 1.55 + Math.max(0, n - 3) * .2; const SR = RIM + .45;
-  eyeY = 1.2 + (RIM - 1.55) * .4; eyeZ = RIM + .85; HEART.z = -.45 * RIM; roomG.position.z = 1.55 - RIM; tableG.scale.set(RIM / 1.55, 1, RIM / 1.55);
+  // 四人一桌，坐成十字：你在这头，一位在正对面，另外两位在左右两侧互相对着
+  const a = W / H, n = foes.length, tall = a < 1; cam.aspect = a; cam.userData.fov = tall ? 74 : clamp(mix(66, 57, (a - 1.2) / .8), 57, 66); basePitch = tall ? .42 : .36;
+  RIM = tall ? 1.2 : 1.34; const SR = RIM + .45, side = tall ? .98 : PI / 2; // 竖屏太窄，左右两位往里坐一点才看得见
+  eyeY = tall ? 1.42 : 1.36; eyeZ = RIM + (tall ? 2.35 : 1.3); HEART.z = -.12 * RIM; roomG.position.z = 1.55 - RIM - .5; tableG.scale.set(RIM / 1.55, 1, RIM / 1.55);
   halfView = Math.atan(Math.tan(cam.userData.fov * PI / 360) * a);
-  // 最外侧座位的角度：尽量撑满画面，但相邻座位至少隔开一个身位
-  const half = halfView * (a < 1 ? .6 : .8); let seat = .3;
-  while (seat < 1.45 && Math.atan2(SR * Math.sin(seat), eyeZ + SR * Math.cos(seat)) < half) seat += .01;
-  seat = n > 1 ? Math.min(1.5, Math.max(seat, 1.16 * size / SR * (n - 1) / 2)) : 0;
+  const seats = n === 1 ? [0] : n === 2 ? [-side * .7, side * .7] : [-side, 0, side];
   foes.forEach((f, i) => {
-    const q = n > 1 ? (i / (n - 1) * 2 - 1) * seat : 0, x = Math.sin(q) * SR, z = -Math.cos(q) * SR;
-    f.g.position.set(x, 0, z); f.g.scale.setScalar(size); f.g.rotation.y = mix(-q, Math.atan2(-x, eyeZ - z), .5); f.g.updateMatrixWorld(true);
+    const q = seats[i], x = Math.sin(q) * SR, z = -Math.cos(q) * SR;
+    f.g.position.set(x, 0, z); f.g.rotation.y = mix(-q, Math.atan2(-x, eyeZ - z), .22); f.g.updateMatrixWorld(true);
   });
   myGun.position.set(Math.min(.62, halfView * .9), .045, eyeZ - 1.68);
 }
