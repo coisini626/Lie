@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>动物酒馆赌客</title>
+<meta name="claude:search" content="动物酒馆赌客: a 3D character gallery of four original animal tavern gamblers: an otter card dealer, an owl bookkeeper with a monocle, a retired hippo boxer and a sleepy sloth bartender. Drag to rotate each one 360 degrees, zoom, tap numbered notes for clothing and accessories, and see front, side, back and top turnaround views. Bold flat colour poster look, Chinese interface.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;900&family=ZCOOL+QingKe+HuangYou&display=swap">
+<style>
+:root{color-scheme:light;--ink:#24140f;--paper:#fffaf0;--field:#f3b531;--chip:#0f7473}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--field);color:var(--ink);font:16px/1.6 "Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;overflow-x:clip;transition:background .35s}
+h1,h2,h3,p,ul,ol,figure{margin:0;padding:0}ol{list-style:none}
+h1,h2,.big{font-family:"ZCOOL QingKe HuangYou","Noto Sans SC","PingFang SC",sans-serif;font-weight:400;line-height:1.05}
+button{font:inherit;color:inherit;border:0;cursor:pointer;min-height:44px}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.wrap{max-width:1240px;margin:auto;padding-inline:max(16px,4vw)}
+header{display:flex;flex-wrap:wrap;gap:10px 28px;align-items:center;padding-block:16px 8px}
+h1{font-size:32px}
+#tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;flex:1 1 420px}
+#tabs button{background:#ffffff59;border-radius:12px;padding:6px 8px;line-height:1.3;font-weight:700}
+#tabs small{display:block;font-size:13px;font-weight:400}
+#tabs [aria-selected=true]{background:var(--ink);color:var(--paper)}
+#stage{position:relative;height:min(76vh,760px);min-height:460px;overflow:hidden}
+#view{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:grab;outline-offset:-4px}#view:active{cursor:grabbing}
+#mark{position:absolute;left:max(16px,4vw);top:8px;pointer-events:none}
+#mark .big{font-size:clamp(44px,8vw,104px)}#mark p{font-size:17px;font-weight:700}
+#pins{position:absolute;inset:0;pointer-events:none}#pins svg{position:absolute;inset:0;width:100%;height:100%}
+#pins line{stroke:var(--ink);stroke-width:1.5}
+.pin{position:absolute;left:0;top:0;width:26px;height:26px;min-height:0;margin:-13px 0 0 -13px;padding:0;border-radius:50%;background:var(--paper);border:2px solid var(--ink);font-size:13px;font-weight:700;line-height:22px;text-align:center;pointer-events:auto}
+.pin::after{content:"";position:absolute;inset:-9px}
+.pin.on{background:var(--ink);color:var(--paper)}
+.tag{position:absolute;left:0;top:0;white-space:nowrap;font-size:15px;font-weight:700;background:var(--paper);border-radius:8px;padding:3px 10px;pointer-events:auto;min-height:0}
+.tag.on{background:var(--ink);color:var(--paper)}
+.off{visibility:hidden}
+#bar{position:absolute;left:0;right:0;bottom:12px;display:flex;flex-wrap:wrap;justify-content:center;gap:6px;padding-inline:12px;pointer-events:none}
+#bar button{background:var(--paper);border-radius:10px;padding:0 13px;font-weight:700;pointer-events:auto}
+#bar [aria-pressed=true]{background:var(--ink);color:var(--paper)}
+#say{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:var(--paper);padding:10px 18px;border-radius:10px;font-weight:700}
+#info{background:var(--paper);padding-block:clamp(28px,4vw,56px)}
+#info h2{font-size:36px;margin-bottom:14px}
+#who{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:12px 48px;margin-bottom:44px}
+#line{font-size:clamp(22px,3vw,32px);line-height:1.35;font-weight:900}
+#who p b{font-weight:700}
+#views{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:44px}
+#views figure{background:var(--field);border-radius:14px;overflow:hidden;position:relative;transition:background .35s}
+#views canvas{display:block;width:100%;height:auto;aspect-ratio:3/4}
+#views figcaption{position:absolute;left:12px;top:8px;font-weight:900;font-size:18px}
+#views .pin{pointer-events:none;width:22px;height:22px;margin:-11px 0 0 -11px;line-height:18px}
+#notes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:36px 48px}
+#notes h3{font-size:20px;font-weight:900;border-bottom:3px solid var(--ink);padding-bottom:6px}
+#notes li button{display:grid;grid-template-columns:28px 22px minmax(0,1fr);gap:10px;align-items:start;width:100%;text-align:left;background:none;padding:12px 6px;border-bottom:1px solid #24140f33}
+#notes li button:hover,#notes li button.on{background:color-mix(in srgb,var(--field) 45%,var(--paper))}
+#notes .no{width:26px;height:26px;border-radius:50%;background:var(--ink);color:var(--paper);font-size:13px;font-weight:700;text-align:center;line-height:26px}
+#notes i{width:22px;height:26px;border-radius:5px;border:1.5px solid var(--ink)}
+#notes b{display:block;line-height:1.6}
+@media(min-width:721px){#pins .pin{width:12px;height:12px;margin:-6px 0 0 -6px;font-size:0}#pins .pin::after{inset:-16px}}
+@media(max-width:720px){
+ h1{font-size:28px}#tabs{gap:6px}#tabs button{padding:5px 2px;font-size:15px}
+ #stage{height:66vh;min-height:430px}#who,#notes{grid-template-columns:minmax(0,1fr)}#views{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .tag,#pins svg{display:none}#bar button{padding:0 11px}#mark p{max-width:7.5em;font-size:15px;line-height:1.4}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="wrap"><h1>动物酒馆赌客</h1><div id="tabs" role="tablist" aria-label="选择角色"></div></header>
+<main>
+<section id="stage" aria-label="3D 角色">
+ <div id="mark"><div class="big" id="name"></div><p id="job"></p></div>
+ <canvas id="view" tabindex="0" role="img" aria-label="可拖动旋转的 3D 角色，左右方向键也能转"></canvas>
+ <div id="pins"><svg aria-hidden="true"></svg></div>
+ <div id="say" role="status">正在请角色入场…</div>
+ <div id="bar"></div>
+</section>
+<section id="info"><div class="wrap">
+ <div id="who"><p id="line"></p><div><p id="bio"></p><p><b>破绽：</b><span id="tell"></span></p></div></div>
+ <h2>四视图</h2><div id="views"></div>
+ <h2>服装与配饰</h2><div id="notes"></div>
+</div></section>
+</main>
+<script src="three.min.js"></script>
+<script src="rig.js"></script>
+<script src="gamblers-data.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id), T3 = THREE, { V, mix, mat, add, body, setLids, reach, curl } = Rig, PI = Math.PI, INFO = GAMBLER_INFO;
+const calm = matchMedia('(prefers-reduced-motion:reduce)').matches, clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+const say = t => { $('say').textContent = t || ''; $('say').hidden = !t; };
+const ANG = { 正面: [0, .10], 侧面: [-PI / 2, .10], 背面: [PI, .10], 俯视: [0, 1.35] }; // 镜头绕角色的方位角、俯角
+let R, scene, cam, chip, cur, info, yaw = -.45, pitch = .14, want = null, zoom = 1, spin = !calm, pins = true, sel = -1, W = 1, H = 1, vel = 0;
+const made = {};
+
+/* 角色 */
+function build(c) {
+  const m = GAMBLERS[c.key], b = body(m), g = new T3.Group(), J = m.joints, d = (a, z) => V(...J[a]).distanceTo(V(...J[z])); g.add(b.root);
+  const f = { g, c, m, ...b, L1: d('foreL', 'armL'), L2: d('handL', 'foreL') }, loose = [];
+  const at = (bone, p, o) => { o.position.add(V(...p).sub(V(...J[bone]))); if (p[0] || p[1] || p[2]) b.bone[bone].add(o); else b.bone[bone].add(o); return o; };
+  // loose：坐标是摆好姿势之后的位置，入场时再挂到骨头上
+  const put = (bone, p, o, r) => { o.position.set(...p); o.rotation.set(...r); g.add(o); loose.push([bone, o]); return o; };
+  c.props({ at, loose: put });
+  f.mesh.material.envMapIntensity = .5; pose(f, 0, 0); g.updateMatrixWorld(true); for (const [n, o] of loose) b.bone[n].attach(o);
+  f.box = new T3.Box3().setFromObject(b.mesh, true); f.h = f.box.max.y;
+  f.notes = c.notes.map(([type, name, text, color, bone, p, n, posed]) => { // 标注点挂在骨头上
+    const o = new T3.Object3D(); if (posed) { o.position.set(...p); g.add(o); b.bone[bone].attach(o); } else at(bone, p, o);
+    return { type, name, text, color, o, bone: b.bone[bone], n: V(...n).normalize(), posed };
+  });
+  f.notes.forEach(q => { if (q.posed) q.n.applyQuaternion(q.bone.getWorldQuaternion(new T3.Quaternion()).invert()); });
+  return f;
+}
+// k=0 是定格姿势（四视图用），k=1 加上各自的小动作
+function pose(f, t, k) {
+  const B = f.bone, P = f.c.pose, key = f.c.key, br = Math.sin(t * 1.6) * k; let [hx, hy, hz] = P.head, open = f.m.open, ear = 0, jaw = 0; const L = { ...P.L }, Rr = { ...P.R }, off = { L: [0, br * .004, 0], R: [0, br * .004, 0] };
+  const pulse = (period, len, sh = 0) => { const q = ((t + sh) % period) / len; return q < 1 ? Math.sin(q * PI) * k : 0; };
+  if (key === 'otter') { hy += Math.sin(t * .6) * .18 * k; hx += pulse(7, 1.2) * .08; off.L[1] += pulse(5, .8) * .02; open -= pulse(6, 1.6, 2) * .25; ear = pulse(4.5, .4) * .25; }
+  if (key === 'owl') { hy += (pulse(9, 3.2) - pulse(9, 3.2, 4.5)) * 1.35; hz += pulse(6, 1.4) * .12; off.R[1] += pulse(9, 1, 1) * .03; }
+  if (key === 'hippo') { const j = pulse(6, .5); off.R[2] += j * .10; off.R[0] += j * .05; hy += j * -.1; hx += br * .02; jaw = pulse(8, 1.4, 3) * .12; ear = pulse(3.7, .35) * .4; }
+  if (key === 'sloth') { const nod = k * (.5 - .5 * Math.cos(t * .7)), up = pulse(8.98, .5); hx += nod * .22 - up * .2; hz += nod * .06; open = open * (1 - nod * .9) + up * .5; off.R[1] += Math.sin(t * 1.1) * .012 * k; off.R[2] += Math.cos(t * 1.1) * .008 * k; }
+  const blink = key === 'sloth' ? 0 : pulse(key === 'owl' ? 5.3 : 3.8, .18, .7);
+  B.hips.rotation.set(0, P.chest[1] * .3, 0); B.spine.rotation.set(P.chest[0] * .5 + br * .008, P.chest[1] * .4, P.chest[2]); B.chest.rotation.set(P.chest[0] * .5 - br * .014, P.chest[1] * .4, P.chest[2]);
+  B.neck.rotation.set(hx * .4, hy * .35, hz * .4); B.head.rotation.set(hx * .6, hy * .65, hz * .6, 'YXZ'); B.jaw.rotation.x = jaw; B.earL.rotation.z = ear; B.earR.rotation.z = -ear * .4;
+  setLids(f, clamp(open, 0, 1) * (1 - blink), hy * .15, key === 'sloth' ? .25 : .05);
+  // reach 用世界坐标取关节，所以先还原整体朝向
+  f.g.updateMatrixWorld(true);
+  for (const [s, p, o] of [['L', L, off.L], ['R', Rr, off.R]]) { reach(f, s, V(...p.at).add(V(...o)), V(...p.F), V(...p.U)); curl(f, s, ...p.c); }
+}
+
+/* 场景 */
+function init() {
+  try { R = new T3.WebGLRenderer({ canvas: $('view'), antialias: true, alpha: true }); } catch { say('这台设备打不开 3D 画面，请换一个浏览器再试。'); return false; }
+  R.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); R.shadowMap.enabled = true; R.shadowMap.type = T3.PCFSoftShadowMap; R.toneMapping = T3.ACESFilmicToneMapping; R.toneMappingExposure = 1.0;
+  scene = new T3.Scene(); cam = new T3.PerspectiveCamera(26, 1, .1, 30);
+  scene.add(new T3.HemisphereLight('#fff6e6', '#8a6a5a', 1.1)); const k = new T3.DirectionalLight('#fff0d8', 2.7), r = new T3.DirectionalLight('#cfe2ff', 1.7), l = new T3.DirectionalLight('#ffd9c0', .7);
+  k.position.set(-1.8, 3, 2.6); r.position.set(2.2, 2.2, -2.6); l.position.set(2.5, .8, 2); k.castShadow = true; k.shadow.mapSize.set(2048, 2048); Object.assign(k.shadow.camera, { left: -1.2, right: 1.2, top: 2, bottom: -1.2, near: .5, far: 9 }); k.shadow.bias = -.0004; k.shadow.normalBias = .012; k.shadow.radius = 4; scene.add(k, r, l);
+  // 环境反光：几块柔光板，让黄铜、绸缎和眼珠有高光
+  const e = new T3.Scene(), pm = new T3.PMREMGenerator(R), lit = (c, i, p, s) => { const o = new T3.Mesh(new T3.PlaneGeometry(...s), new T3.MeshBasicMaterial({ color: new T3.Color(c).multiplyScalar(i), side: T3.DoubleSide })); o.position.set(...p); o.lookAt(0, 0, 0); e.add(o); };
+  e.background = new T3.Color('#4a3a34'); lit('#fff4e0', 7, [-4, 4, 4], [3, 4]); lit('#dfeaff', 5, [5, 3, -3], [2, 5]); lit('#ffe2c4', 3, [4, 1, 5], [1.5, 4]); lit('#ffffff', 3, [0, 6, 0], [4, 4]); scene.environment = pm.fromScene(e, .03).texture;
+  chip = new T3.Group(); scene.add(chip); // 站在一枚大筹码上
+  return true;
+}
+function drawChip(c) {
+  chip.clear(); const r = 1.0, a = mat(c.chip, { roughness: .95, envMapIntensity: .4 }), w = mat('#fbf3e0', { roughness: .95, envMapIntensity: .4 }); add(chip, new T3.CylinderGeometry(r, r, .11, 96), a, [0, -.056, 0]);
+  for (let i = 0; i < 8; i++) { const q = i * PI / 4 + .2; add(chip, new T3.CylinderGeometry(r + .003, r + .003, .113, 12, 1, false, q, .3), w, [0, -.0555, 0]); }
+  add(chip, new T3.CylinderGeometry(r * .80, r * .80, .004, 96), a, [0, .001, 0]); add(chip, new T3.TorusGeometry(r * .76, .006, 8, 96), w, [0, .003, 0], null, [PI / 2, 0, 0]);
+}
+function size() { W = $('stage').clientWidth; H = $('stage').clientHeight; R.setSize(W, H, false); cam.aspect = W / H; }
+function aim() { // 高个子和矮个子都占满舞台
+  const top = cur.h + .12, half = Math.max(top / 2 * (W <= 720 ? 1.34 : 1.16), W <= 720 ? cur.fit / cam.aspect : 0), d = half / Math.tan(cam.fov * PI / 360) / zoom + .4, cy = mix(top * .47, cur.h * .74, clamp((zoom - 1) / 1.6, 0, 1));
+  W <= 720 ? cam.setViewOffset(W, H, 0, H * .085 / Math.max(1, zoom), W, H) : cam.clearViewOffset(); // 手机上给底部按钮让位
+  cam.position.set(Math.sin(yaw) * Math.cos(pitch) * d, cy + Math.sin(pitch) * d, Math.cos(yaw) * Math.cos(pitch) * d); cam.up.set(0, 1, 0); cam.lookAt(0, cy, 0); $('mark').classList.toggle('off', zoom > 1.2 && W < 1000); cam.updateProjectionMatrix(); cam.updateMatrixWorld();
+}
+
+/* 标注 */
+const wp = V(0, 0, 0), wn = V(0, 0, 0), wq = new T3.Quaternion();
+const facing = (q, dir) => wn.copy(q.n).applyQuaternion(q.bone.getWorldQuaternion(wq)).dot(dir);
+let els = [];
+function drawPins() {
+  $('pins').querySelectorAll('button').forEach(e => e.remove());
+  $('pins').firstElementChild.innerHTML = cur.notes.map(() => '<line class="off"/>').join('');
+  els = cur.notes.map((q, i) => { const p = document.createElement('button'), t = document.createElement('button'); p.className = 'pin off'; p.textContent = i + 1; p.setAttribute('aria-label', `${i + 1}，${q.name}`); t.className = 'tag off'; t.textContent = `${i + 1} ${q.name}`; t.tabIndex = -1; p.onclick = t.onclick = () => choose(i, true); $('pins').append(t, p); return { p, t, l: $('pins').firstElementChild.children[i], w: t.offsetWidth, y: null, side: 0 }; });
+}
+function placePins() {
+  const cols = { '-1': [], 1: [] };
+  cur.notes.forEach((q, i) => {
+    const e = els[i]; q.o.getWorldPosition(wp); const vis = pins && facing(q, cam.position.clone().sub(wp).normalize()) > (e.vis ? .08 : .2); e.vis = vis; wp.project(cam); e.x = (wp.x + 1) / 2 * W; e.yy = (1 - wp.y) / 2 * H;
+    for (const o of [e.p, e.t, e.l]) o.classList.toggle('off', !vis); if (!vis) { e.y = null; return; }
+    e.p.style.transform = `translate(${e.x.toFixed(1)}px,${e.yy.toFixed(1)}px)`; const s = e.x - W / 2; if (!e.side || Math.abs(s) > 26) e.side = s < 0 ? -1 : 1; cols[e.side].push(e);
+  });
+  if (W <= 720) return;
+  for (const s of [-1, 1]) {
+    const a = cols[s].sort((m, n) => m.yy - n.yy), top = s < 0 ? 200 : 40, gap = 40; let y = top; a.forEach(e => { e.goal = y = Math.max(y, e.yy - 14); y += gap; });
+    let lim = H - 110; for (let i = a.length - 1; i >= 0; i--) { a[i].goal = Math.min(a[i].goal, lim); lim = a[i].goal - gap; }
+    const edge = Math.min(W * .30, 330); a.forEach(e => { e.y = e.y == null ? e.goal : mix(e.y, e.goal, .16); const x = s < 0 ? W / 2 - edge - e.w : W / 2 + edge; e.t.style.transform = `translate(${Math.round(clamp(x, 8, W - e.w - 8))}px,${e.y.toFixed(1)}px)`; const lx = clamp(x, 8, W - e.w - 8) + (s < 0 ? e.w : 0); for (const [k, v] of [['x1', lx], ['y1', e.y + 15], ['x2', e.x], ['y2', e.yy]]) e.l.setAttribute(k, v.toFixed(1)); });
+  }
+}
+function choose(i, turn) {
+  sel = i; els.forEach((e, k) => { e.p.classList.toggle('on', k === i); e.t.classList.toggle('on', k === i); }); document.querySelectorAll('#notes button').forEach(b => b.classList.toggle('on', +b.dataset.i === i));
+  if (i < 0 || !turn) return; const q = cur.notes[i]; facing(q, wn); setSpin(false); want = [Math.atan2(wn.x, wn.z), clamp(Math.asin(clamp(wn.y, -1, 1)) * .6 + .06, 0, .8)];
+}
+
+/* 四视图：同一比例，正交镜头 */
+function sheets() {
+  const c = cur, w = 480, h = 640, half = Math.max(c.h * .5 * 1.17, (c.fit + .12) * 4 / 3, ((c.box.max.z - c.box.min.z) / 2 + .16) * 4 / 3), o = new T3.OrthographicCamera(-half * .75, half * .75, half, -half, .1, 20), cy = c.h * .5 + .015, pr = R.getPixelRatio();
+  pose(c, 0, 0); c.g.updateMatrixWorld(true); chip.visible = false; R.setPixelRatio(1); R.setSize(w, h, false); $('views').innerHTML = '';
+  // 每条标注放进最能看清它的那一张
+  const dirs = { 正面: V(0, 0, 1), 侧面: V(-1, 0, 0), 背面: V(0, 0, -1), 俯视: V(0, 1, 0) }, home = c.notes.map(q => { const a = Object.entries(dirs).map(([k, d]) => [k, facing(q, d) - (k === '俯视' ? .25 : 0)]).sort((m, n) => n[1] - m[1])[0]; return a[1] > .25 ? a[0] : ''; });
+  for (const [k, d] of Object.entries(dirs)) {
+    o.up.set(0, k === '俯视' ? 0 : 1, k === '俯视' ? -1 : 0); const tz = k === '俯视' || k === '侧面' ? (c.box.min.z + c.box.max.z) / 2 : 0; o.position.copy(d).multiplyScalar(6).add(V(0, k === '俯视' ? 0 : cy, tz)); o.lookAt(0, k === '俯视' ? 0 : cy, tz); o.updateMatrixWorld(); R.render(scene, o);
+    const f = document.createElement('figure'), cv = document.createElement('canvas'); cv.width = w; cv.height = h; const cx = cv.getContext('2d'); cx.drawImage(R.domElement, 0, 0, w, h); cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', `${c.c.name}${k}图`); f.append(cv); const cap = document.createElement('figcaption'); cap.textContent = k; f.append(cap);
+    // 编号放在两侧留白处，用细线指到位置
+    const side = { '-1': [], 1: [] }; c.notes.forEach((q, i) => { if (home[i] !== k) return; q.o.getWorldPosition(wp).project(o); side[wp.x < 0 ? -1 : 1].push({ i, x: (wp.x + 1) * w / 2, y: (1 - wp.y) * h / 2 }); });
+    for (const s of [-1, 1]) { let y = 84; const a = side[s].sort((m, n) => m.y - n.y); a.forEach(q => { q.t = y = Math.max(y, q.y); y += 50; }); for (const q of a) { const x = s < 0 ? 28 : w - 28; cx.strokeStyle = cx.fillStyle = '#24140f'; cx.lineWidth = 2; cx.beginPath(); cx.moveTo(x, q.t); cx.lineTo(q.x, q.y); cx.stroke(); cx.beginPath(); cx.arc(q.x, q.y, 4.5, 0, 7); cx.fill(); const p = document.createElement('span'); p.className = 'pin'; p.textContent = q.i + 1; p.style.left = x / w * 100 + '%'; p.style.top = q.t / h * 100 + '%'; f.append(p); } } $('views').append(f);
+  }
+  chip.visible = true; R.setPixelRatio(pr); size();
+}
+
+/* 切换角色 */
+const load = c => new Promise((ok, no) => { if (self.GAMBLERS?.[c.key]) return ok(); const s = document.createElement('script'); s.src = `gamblers/${c.key}.js`; s.onload = ok; s.onerror = no; document.head.append(s); });
+async function show(i) {
+  info = INFO[i]; const c = info; document.documentElement.style.setProperty('--field', c.field); document.documentElement.style.setProperty('--chip', c.chip);
+  document.querySelectorAll('#tabs button').forEach((b, k) => { b.setAttribute('aria-selected', k === i); b.tabIndex = k === i ? 0 : -1; });
+  $('name').textContent = c.name; $('job').textContent = `${c.kind}${c.job}，设定身高 ${c.cm} 厘米`; $('line').textContent = c.line; $('bio').textContent = c.bio; $('tell').textContent = c.tell;
+  let no = 0; $('notes').innerHTML = ['服装', '配饰'].map(t => `<div><h3>${t}</h3><ol>${c.notes.map((q, k) => q[0] === t ? `<li><button data-i="${k}"><span class="no">${k + 1}</span><i style="background:${q[3]}"></i><span><b>${q[1]}</b>${q[2]}</span></button></li>` : '').join('')}</ol></div>`).join('');
+  if (!R) return; if (cur) { scene.remove(cur.g); cur = null; } $('pins').classList.add('off'); if (!made[c.key]) say('正在请角色入场…');
+  try { await load(c); } catch { if (info === c) say('角色没加载出来，请检查网络后刷新。'); return; } if (info !== c) return;
+  await new Promise(r => setTimeout(r, 20)); if (info !== c) return;
+  const f = made[c.key] ??= build(c); f.fit = Math.max(f.box.max.x, -f.box.min.x, .42) + .10; cur = f; scene.add(f.g); drawChip(c); say(); $('pins').classList.remove('off'); sel = -1; yaw = -.45; pitch = .14; zoom = 1; want = null; sheets(); drawPins(); pose(f, 0, 0);
+}
+function setSpin(v) { spin = v; $('b-spin').setAttribute('aria-pressed', v); }
+
+/* 控件 */
+$('tabs').innerHTML = INFO.map((c, i) => `<button role="tab" id="t-${c.key}">${c.name}<small>${c.kind}${c.job}</small></button>`).join('');
+$('tabs').onclick = e => { const b = e.target.closest('button'); if (b) go([...b.parentNode.children].indexOf(b)); };
+$('tabs').onkeydown = e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { const n = (INFO.indexOf(info) + d + 4) % 4; go(n); $('tabs').children[n].focus(); } };
+$('bar').innerHTML = Object.keys(ANG).map(k => `<button data-v="${k}">${k}</button>`).join('') + `<button id="b-spin" aria-pressed="${spin}">自动转</button><button id="b-pins" aria-pressed="true">标注</button><button id="b-out" aria-label="缩小">−</button><button id="b-in" aria-label="放大">＋</button>`;
+$('bar').onclick = e => { const v = e.target.dataset.v; if (v) { setSpin(false); want = ANG[v].slice(); choose(-1); } };
+$('b-spin').onclick = () => { setSpin(!spin); want = null; }; $('b-pins').onclick = () => { pins = !pins; $('b-pins').setAttribute('aria-pressed', pins); };
+const zoomBy = k => { zoom = clamp(zoom * k, .8, 3); }; $('b-in').onclick = () => zoomBy(1.25); $('b-out').onclick = () => zoomBy(.8);
+$('notes').onclick = e => { const b = e.target.closest('button'); if (!b) return; choose(+b.dataset.i, true); if ($('stage').getBoundingClientRect().bottom < 200) $('stage').scrollIntoView({ behavior: calm ? 'auto' : 'smooth' }); };
+const v = $('view'), pts = new Map(); let gap = 0;
+v.addEventListener('pointerdown', e => { pts.set(e.pointerId, e); v.setPointerCapture(e.pointerId); want = null; vel = 0; gap = 0; setSpin(false); });
+v.addEventListener('pointermove', e => {
+  const o = pts.get(e.pointerId); if (!o) return; pts.set(e.pointerId, e);
+  if (pts.size === 2) { const [a, b] = [...pts.values()], d = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY); if (gap) zoomBy(d / gap); gap = d; return; }
+  const dx = (e.clientX - o.clientX) * .0095; yaw -= dx; vel = -dx; pitch = clamp(pitch + (e.clientY - o.clientY) * .006, -.25, 1.45);
+});
+for (const n of ['pointerup', 'pointercancel']) v.addEventListener(n, e => { pts.delete(e.pointerId); gap = 0; });
+v.addEventListener('wheel', e => { if (e.ctrlKey || e.metaKey) { e.preventDefault(); zoomBy(Math.exp(-e.deltaY * .004)); } }, { passive: false });
+v.addEventListener('keydown', e => { const d = { ArrowLeft: [-.2, 0], ArrowRight: [.2, 0], ArrowUp: [0, .12], ArrowDown: [0, -.12] }[e.key]; if (d) { e.preventDefault(); setSpin(false); want = null; yaw += d[0]; pitch = clamp(pitch + d[1], -.25, 1.45); } else if (e.key === '+' || e.key === '=') zoomBy(1.2); else if (e.key === '-') zoomBy(.83); });
+
+let last = 0, t = 0, seen = true;
+function frame(now) {
+  requestAnimationFrame(frame); const dt = Math.min(.05, (now - last) / 1000 || 0); last = now; if (!cur || !seen) return; t += dt;
+  if (want) { let d = want[0] - yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); const k = calm ? 1 : 1 - Math.exp(-7 * dt); yaw += d * k; pitch += (want[1] - pitch) * k; if (Math.abs(d) + Math.abs(want[1] - pitch) < .002) want = null; }
+  else if (spin) yaw += dt * .45; else if (!pts.size && Math.abs(vel) > .0004) { yaw += vel; vel *= Math.exp(-5 * dt); }
+  if (!calm) pose(cur, t, 1); aim(); cur.g.updateMatrixWorld(true); placePins(); R.render(scene, cam);
+}
+const pageOf = () => Math.max(0, INFO.findIndex(c => '#' + c.key === location.hash));
+const go = i => { const h = '#' + INFO[i].key; if (location.hash === h) show(i); else location.hash = h; };
+addEventListener('hashchange', () => show(pageOf()));
+if (init()) { size(); const ro = new ResizeObserver(size); ro.observe($('stage')); const io = new IntersectionObserver(e => { seen = e[0].isIntersecting; }); io.observe($('stage')); requestAnimationFrame(frame); }
+document.fonts?.ready.then(() => { if (cur) drawPins(); });
+show(pageOf());
+}
+</script>
+</body>
+</html>

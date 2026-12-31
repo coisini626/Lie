@@ -11,3 +11,11 @@
 - `three.min.js`：three.js 0.160.0（MIT 许可），已随仓库附带，可离线运行
 - `engine.js`：规则和电脑玩家的决策（电脑看不到你的手牌）
 - `engine.test.js`：规则测试，运行 `node --test`
+
+## 原创角色图鉴「动物酒馆赌客」
+
+打开 `gamblers.html`：四个原创角色，可拖动 360° 旋转，附四视图和服装配饰标注。
+
+- `gamblers-data.js`：设定、姿势、道具和标注
+- `gamblers/*.js`：角色网格，由 `python3 tools/gamblers.py` 生成
+- `rig.js`：骨架、材质和手臂反向求解，图鉴和牌局共用

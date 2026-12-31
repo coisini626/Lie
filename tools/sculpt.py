@@ -303,10 +303,30 @@ def drop(m, dy):
     for k in ('head','jaw','ear'): x, y, z = m['J'][k]; m['J'][k] = (x, y - dy, z)
     m['eyes'] = [(x, y - dy, z, r) for x, y, z, r in m['eyes']]; m['temple'] = (m['temple'][0], m['temple'][1] - dy, m['temple'][2]); return m
 
-def build(key):
-    m = ALL[key](); P = m['parts']; out = {k: [] for k in 'VNCJWR'}; I = []; base = 0
+def refine(pt, V, F, rounds=2):
+    """把颜色变化大的边对半切开，花纹边缘才利落"""
+    color = lambda V: pt.paint(V, pt.skin(V)[2]) if pt.paint else pt.skin(V)[2]
+    C = color(V)
+    for _ in range(rounds):
+        E = np.sort(np.stack([F, np.roll(F, -1, 1)], -1).reshape(-1, 2), 1); U, inv = np.unique(E, axis=0, return_inverse=True); inv = inv.reshape(-1, 3)
+        cut = (np.abs(C[U[:, 0]] - C[U[:, 1]]).max(1) > 34) & (np.linalg.norm(V[U[:, 0]] - V[U[:, 1]], axis=1) > .0045)
+        if not cut.any(): break
+        mid = np.full(len(U), -1); mid[cut] = len(V) + np.arange(cut.sum()); M = (V[U[cut, 0]] + V[U[cut, 1]]) / 2; M -= pt.grad(M) * np.clip(pt.field(M), -.002, .002)[:, None]
+        V = np.concatenate([V, M]); C = np.concatenate([C, color(M)]); m = mid[inv]; out = []
+        for r in range(3):  # 转到标准位置再按切口数分情况
+            f, q = np.roll(F, -r, 1), np.roll(m, -r, 1); h = q >= 0
+            k = h[:, 0] & ~h[:, 1] & ~h[:, 2]; out += [np.stack([f[k, 0], q[k, 0], f[k, 2]], 1), np.stack([q[k, 0], f[k, 1], f[k, 2]], 1)]
+            k = h[:, 0] & h[:, 1] & ~h[:, 2]; out += [np.stack([q[k, 0], f[k, 1], q[k, 1]], 1), np.stack([f[k, 0], q[k, 0], q[k, 1]], 1), np.stack([f[k, 0], q[k, 1], f[k, 2]], 1)]
+        h = m >= 0; k = h.all(1); out += [np.stack([F[k, 0], m[k, 0], m[k, 2]], 1), np.stack([m[k, 0], F[k, 1], m[k, 1]], 1), np.stack([m[k, 2], m[k, 1], F[k, 2]], 1), m[k], F[~h.any(1)]]
+        F = np.concatenate(out)
+    return V, F
+
+def build(key, make=None):
+    m = (make or ALL[key])(); P = m['parts']; out = {k: [] for k in 'VNCJWR'}; I = []; base = 0
     for pt in P:
-        V, F = pt.mesh(); N = pt.grad(V); sj, sw, C = pt.skin(V)
+        V, F = pt.mesh()
+        if make and pt.paint: V, F = refine(pt, V, F)
+        N = pt.grad(V); sj, sw, C = pt.skin(V)
         if pt.paint: C = pt.paint(V, C)
         # 环境遮蔽：沿法线方向看离最近的表面有多远
         ao = np.ones(len(V))
@@ -325,7 +345,7 @@ def build(key):
     for b1, i in (('f1', 0), ('f2', 0), ('th', 0)):
         q = [p for p in hd.L if p.bone == b1 + 'L' and p.kind == 'C']; a = np.mean([p.p['a'] for p in (q if b1 != 'th' else q[:1])], 0); joints[b1 + 'L'] = tuple(a); joints[b1 + 'R'] = (-a[0], a[1], a[2])
     f = lambda t: [round(float(x), 4) for x in t]
-    res = dict(key=key, name=m['name'], scale=m['scale'], hipY=m['hipY'], bones=BONES, joints={k: f(p) for k, p in joints.items()}, eyes=[f(e) for e in m['eyes']], iris=m['iris'], lid=m['lid'], lid2=m.get('lid2', m['lid']), open=m['open'], temple=f(m['temple']), slump=m['slump'], bluff=m['bluff'], doubt=m['doubt'],
+    res = dict(key=key, name=m['name'], **{k: m[k] for k in ('scale', 'hipY', 'slump', 'bluff', 'doubt') if k in m}, bones=BONES, joints={k: f(p) for k, p in joints.items()}, eyes=[f(e) for e in m['eyes']], iris=m['iris'], lid=m['lid'], lid2=m.get('lid2', m['lid']), open=m['open'], temple=f(m.get('temple', (0, 0, 0))),
         lo=f(lo), size=f(hi - lo), pos=b((V - lo) / (hi - lo) * 65535, '<u2'), nor=b(np.clip(N, -1, 1) * 127, 'i1'), col=b(np.clip(C, 0, 255), 'u1'), si=b(Jn, 'u1'), sw=b(W, 'u1'), mat=b(R, 'u1'), idx=b(I, '<u2'))
     print(key, 'verts', len(V), 'tris', len(I), 'KB', len(json.dumps(res)) // 1024, flush=True); return res
 
