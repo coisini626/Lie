@@ -6,8 +6,9 @@
 
 - `index.html`：界面、流程、音效
 - `scene.js`：3D 牌桌、角色、手牌和镜头
-- `models.js`：四个 3D 角色（老朱、阿牛、兔小姐、虎爷）的网格和骨骼，由脚本生成
-- `tools/sculpt.py`：角色雕刻脚本，改完运行 `python3 tools/sculpt.py`（需要 numpy、scikit-image、fast-simplification）；角色造型参考了《Liar's Bar》，仅供个人娱乐
+- `gamblers-data.js`、`gamblers/*-seated.js`：四个原创对手（贺三溜、柳九章、罗大钟、胡一盹）的设定、台词、出牌性格和坐姿网格
+- `rig.js`：骨架、材质和手臂反向求解，图鉴和牌局共用
+- `tools/sculpt.py`：雕刻工具；`tools/gamblers.py`：四个角色，改完运行 `python3 tools/gamblers.py`（需要 numpy、scikit-image、fast-simplification）
 - `three.min.js`：three.js 0.160.0（MIT 许可），已随仓库附带，可离线运行
 - `engine.js`：规则和电脑玩家的决策（电脑看不到你的手牌）
 - `engine.test.js`：规则测试，运行 `node --test`
@@ -16,6 +17,4 @@
 
 打开 `gamblers.html`：四个原创角色，可拖动 360° 旋转，附四视图和服装配饰标注。
 
-- `gamblers-data.js`：设定、姿势、道具和标注
-- `gamblers/*.js`：角色网格，由 `python3 tools/gamblers.py` 生成
-- `rig.js`：骨架、材质和手臂反向求解，图鉴和牌局共用
+- `gamblers/*.js`（不带 `-seated`）：全身网格，由 `python3 tools/gamblers.py` 生成

@@ -158,5 +158,6 @@ def sloth():
 ALL = dict(otter=otter, owl=owl, hippo=hippo, sloth=sloth)
 if __name__ == '__main__':
     out = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'gamblers'); os.makedirs(out, exist_ok=True); keys = sys.argv[1:] or list(ALL)
+    names = lambda seated: [(k, seated) for k in keys]; jobs = names(False) + names(True)  # 图鉴用全身，牌局用坐姿精简版
     with ProcessPoolExecutor(min(4, os.cpu_count())) as ex:
-        for r in ex.map(build, keys, [ALL[k] for k in keys]): open(os.path.join(out, r['key'] + '.js'), 'w').write('// 由 tools/gamblers.py 生成，请改脚本\n(self.GAMBLERS ??= {}).%s = %s;\n' % (r['key'], json.dumps(r, ensure_ascii=False)))
+        for (k, seated), r in zip(jobs, ex.map(build, [j[0] for j in jobs], [ALL[j[0]] for j in jobs], [j[1] for j in jobs])): open(os.path.join(out, k + ('-seated' if seated else '') + '.js'), 'w').write('// 由 tools/gamblers.py 生成，请改脚本\n(self.GAMBLERS ??= {}).%s = %s;\n' % (k, json.dumps(r, ensure_ascii=False)))

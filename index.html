@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>骗子酒馆</title>
-<meta name="claude:search" content="骗子酒馆, a single-player first-person 3D bluffing card game in the style of Liar's Bar / Liar's Deck. The player sits at a round red table in a dim night tavern, holding a fan of cards, facing four rigged 3D animal characters (pig, bull, rabbit lady, tiger), each seated apart with a revolver; they turn their heads, blink, talk and point. Play face-down cards claimed as the table rank or call liar; the loser pulls the trigger. Chinese interface.">
+<meta name="claude:search" content="骗子酒馆, a single-player first-person 3D bluffing card game in the style of Liar's Bar / Liar's Deck. The player sits at a round red table in a dim night tavern, holding a fan of cards, facing four rigged 3D animal characters (otter dealer, owl bookkeeper, retired hippo boxer, sleepy sloth bartender), each seated apart with a revolver; they turn their heads, blink, talk and point. Play face-down cards claimed as the table rank or call liar; the loser pulls the trigger. Chinese interface.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@600;700&family=ZCOOL+QingKe+HuangYou&display=swap">
 <style>
@@ -66,7 +66,7 @@ button:disabled{opacity:.4;cursor:default}
 #castGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px;margin:0 0 16px}
 #castGrid button{height:auto;padding:8px 4px;background:#e6dcc4;color:#1c1a14;display:grid;justify-items:center;gap:4px;border:3px solid transparent;opacity:.55;font-size:15px}
 #castGrid button[aria-pressed=true]{border-color:#a5382f;background:#fff;opacity:1}
-#castGrid img{height:130px;border-radius:6px;max-width:100%;object-fit:contain}
+#castGrid small{font-size:13px}#castGrid img{height:130px;border-radius:6px;max-width:100%;object-fit:contain}
 #castDlg p{margin:0 0 12px}#castBar{position:sticky;bottom:-22px;display:flex;gap:10px;padding:12px 0 22px;margin-bottom:-22px;background:#fff6df}
 @media(max-width:700px){
  .many #strip{position:absolute;left:8px;right:8px;top:138px;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;pointer-events:none}
@@ -114,17 +114,22 @@ dialog button{background:#a5382f;color:#fff}
 
 <script src="three.min.js"></script>
 <script src="engine.js"></script>
-<script src="models.js"></script>
 <script src="rig.js"></script>
+<script src="gamblers-data.js"></script>
+<script src="gamblers/otter-seated.js"></script>
+<script src="gamblers/owl-seated.js"></script>
+<script src="gamblers/hippo-seated.js"></script>
+<script src="gamblers/sloth-seated.js"></script>
 <script src="scene.js"></script>
 <script>
 {
 const E = Engine, $ = id => document.getElementById(id);
+const MODELS = tavernCast();
 const RNAME = { K: '国王', Q: '皇后', A: '王牌' };
 let NAMES = ['你'], team = [], lineup = MODELS.slice(0, 4).map(c => c.key);
 let S, sel = new Set(), timer, fast = false, nervous = [], says = {}, duelOpen = false, stats = { w: 0, g: 0 }, sound = true;
-try { stats = JSON.parse(localStorage.getItem('liar-stats')) || stats; sound = localStorage.getItem('liar-sound') !== '0'; const l = JSON.parse(localStorage.getItem('liar-cast3'))?.filter(k => MODELS.some(c => c.key === k)); if (l?.length) lineup = l.slice(0, 4); } catch {}
-const save = () => { try { localStorage.setItem('liar-stats', JSON.stringify(stats)); localStorage.setItem('liar-sound', sound ? '1' : '0'); localStorage.setItem('liar-cast3', JSON.stringify(lineup)); } catch {} };
+try { stats = JSON.parse(localStorage.getItem('liar-stats')) || stats; sound = localStorage.getItem('liar-sound') !== '0'; const l = JSON.parse(localStorage.getItem('liar-cast4'))?.filter(k => MODELS.some(c => c.key === k)); if (l?.length) lineup = l.slice(0, 4); } catch {}
+const save = () => { try { localStorage.setItem('liar-stats', JSON.stringify(stats)); localStorage.setItem('liar-sound', sound ? '1' : '0'); localStorage.setItem('liar-cast4', JSON.stringify(lineup)); } catch {} };
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const cname = c => c === 'J' ? '小丑' : c;
 const cyl = n => `<svg viewBox="0 0 40 40" role="img" aria-label="已空 ${n} 膛"><circle cx="20" cy="20" r="19" fill="#c9c2c6"/>${[0, 1, 2, 3, 4, 5].map(i => { const a = i * Math.PI / 3 - Math.PI / 2; return `<circle cx="${20 + 11.5 * Math.cos(a)}" cy="${20 + 11.5 * Math.sin(a)}" r="4.6" fill="${i < n ? '#ff6a4d' : '#3a2b33'}"/>`; }).join('')}<circle cx="20" cy="20" r="3" fill="#3a2b33"/></svg>`;
@@ -164,12 +169,8 @@ function noise(t, len, vol, freq) {
 const SFX = { card: () => noise(0, .09, .25, 2600), click: () => { noise(0, .03, .5, 6000); noise(.07, .04, .35, 3000); }, bang: () => { noise(0, .9, 1, 900); noise(0, .15, .8, 7000); }, call: () => { noise(0, .16, .7, 400); noise(.12, .16, .7, 300); } };
 
 /* ---------- 画面 ---------- */
-const LINES = {
- play: ['{n} 张 {t}，请。', '老老实实，{n} 张 {t}。', '{n} 张 {t}，信不信由你。', '这把稳了，{n} 张 {t}。', '嗯……{n} 张 {t}。', '{n} 张 {t}，跟吗？'],
- call: ['骗子！', '翻开！我不信。', '你当我三岁？骗子！', '这话你自己信吗？'],
- safe: ['呼……命大。', '再来一杯压压惊。', '今天运气站我这边。'],
-};
-const line = (k, o = {}) => pick(LINES[k]).replace('{n}', o.n).replace('{t}', S.table);
+const line = (id, k, o = {}) => pick(team[id - 1].lines[k]) // 每个角色有自己的台词，在 gamblers-data.js
+ .replace('{n}', o.n).replace('{t}', S.table);
 function say(p, t) { if (p) says = { [p]: t }; }
 const showCards = () => S.phase === 'reveal' || S.phase === 'shot';
 
@@ -220,9 +221,9 @@ function botTurn() {
  E.play(S, id, d.play);
  const lie = S.last.cards.some(c => !E.isGood(c, S.table));
  nervous = []; nervous[id] = Math.random() < (lie ? .55 : .2); // 冒汗只是线索，不是答案
- say(id, line('play', { n: d.play.length })); SFX.card(); go();
+ say(id, line(id, 'play', { n: d.play.length })); SFX.card(); go();
 }
-function doCall(id) { E.call(S, id); sel.clear(); says = {}; say(id, line('call')); SFX.call(); go(); }
+function doCall(id) { E.call(S, id); sel.clear(); says = {}; if (id) say(id, line(id, 'call')); SFX.call(); go(); }
 function userPlay() {
  if ($('playBtn').disabled || duelOpen) return;
  E.play(S, 0, [...sel]); sel.clear(); says = {}; nervous = []; SFX.card(); go();
@@ -245,7 +246,7 @@ function duel() {
   openDuel('wait', id ? `${NAMES[id]}举起了枪` : '该你开枪了', p.shots === 5 ? '最后一膛，必中' : `这一枪中弹的概率：1/${6 - p.shots}`);
   if (id === 0) { $('dBtns').innerHTML = '<button id="pullBtn">扣动扳机</button>'; $('pullBtn').onclick = shoot; $('pullBtn').focus(); }
   else wait(shoot, 2000);
- } else openDuel(S.shot.dead ? (id ? 'bang' : 'bang mydeath') : 'miss', S.shot.dead ? '砰！' : '咔。空枪', S.shot.dead ? `${NAMES[id]}出局了` : id ? line('safe') : `你还活着。已经空了 ${p.shots} 膛`);
+ } else openDuel(S.shot.dead ? (id ? 'bang' : 'bang mydeath') : 'miss', S.shot.dead ? '砰！' : '咔。空枪', S.shot.dead ? `${NAMES[id]}出局了` : id ? line(id, 'safe') : `你还活着。已经空了 ${p.shots} 膛`);
 }
 function shoot() { if (S.phase !== 'reveal') return; E.pull(S); if (S.shot.dead) { SFX.bang(); if (has3D) Table3D.bang(S.shot.p); } else SFX.click(); go(); }
 function finish() { stats.g++; if (S.winner === 0) stats.w++; save(); }
@@ -266,7 +267,7 @@ $('ruleBtn').onclick = () => $('rules').showModal(); $('closeBtn').onclick = () 
 let picking = [];
 function drawCast() {
  $('castTip').textContent = picking.length >= 4 ? '四位都已入座。想少几个人就点掉。' : `点选 1–4 位，已选 ${picking.length} 位。人越少，一局越快。`;
- $('castGrid').innerHTML = MODELS.map(c => `<button data-k="${c.key}" aria-pressed="${picking.includes(c.key)}"><img src="${c.img}" alt="">${c.name}</button>`).join('');
+ $('castGrid').innerHTML = MODELS.map(c => `<button data-k="${c.key}" aria-pressed="${picking.includes(c.key)}"><img src="${c.img}" alt="">${c.name}<small>${c.job}</small></button>`).join('');
  $('castGo').disabled = !picking.length;
 }
 $('castBtn').onclick = () => { picking = lineup.slice(); drawCast(); $('castDlg').showModal(); };

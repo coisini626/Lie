@@ -113,23 +113,27 @@ function hand(m, curl = .5) {
   return g;
 }
 
+// 随身道具：手里要拿牌，所以图鉴里拿着的东西不挂在手上，loose 的（账本、调酒壶）摆到桌上
+function dress(c, bone, table) {
+  c.props({ at(n, p, o) { if (n.startsWith('hand')) return; o.position.add(V(...p)).sub(V(...c.joints[n])); bone[n].add(o); }, loose(n, p, o) { if (!table) return; o.scale.setScalar(c.scale); const flat = c.key === 'owl'; o.rotation.set(flat ? -PI / 2 : 0, 0, flat ? .35 : 0); o.position.set(flat ? .50 : -.50, (flat ? .028 : .096) * c.scale, flat ? .98 : .86); table.add(o); } });
+}
 /* ---------- 角色：左手拿牌（+x 一侧），右手空着，用来出牌、指人和举枪。骨架在 rig.js ---------- */
 const HOLD = V(.34, .15, .60), REST = V(-.36, .065, .60), GUN_REST = V(-.02, .035, .86), GRIP = V(-.13, -.085, 0).multiplyScalar(1.15);
 const turn = (x, y, z) => new T3.Quaternion().setFromEuler(new T3.Euler(x, y, z));
-const Q_REST = turn(0, -.75, 0).multiply(turn(PI / 2, 0, 0)), Q_AIM = turn(0, .32, .06);
+const Q_REST = turn(0, -.75, 0).multiply(turn(PI / 2, 0, 0));
 function makeFoe(c, i) {
   const g = new T3.Group(), up = new T3.Group(), b = body(c), f = { id: i + 1, c, g, up, ...b, aim: 0, fall: 0, lean: 0, yaw: 0, cards: [], hy: 0, hx: 0, hz: 0, sway: 0, swayV: 0, talk: 0, jaw: 0, gx: 0, gy: 0, blink: 1 + Math.random() * 4, act: null, plays: 0, seed: Math.random() * 9 };
-  g.add(up); up.add(b.root); b.root.scale.setScalar(c.scale); b.root.position.y = c.hipY - c.joints.hips[1] * c.scale;
+  g.add(up); up.add(b.root); b.root.scale.setScalar(c.scale); b.root.position.set(0, c.hipY - c.joints.hips[1] * c.scale, c.z); dress(c, b.bone, g);
   // 坐姿
   for (const [s, k] of [['L', 1], ['R', -1]]) { b.bone['leg' + s].rotation.set(-1.45, 0, k * .16); b.bone['shin' + s].rotation.x = 1.5; }
   const Jy = n => (c.joints[n][1] - c.joints.hips[1]) * c.scale + c.hipY, at = n => V(...c.joints[n]);
-  f.top = Jy('head') + .3 * c.scale * (c.key === 'rabbit' ? 1.35 : 1);
+  f.top = Jy('head') + c.head * c.scale;
   f.L1 = at('foreL').distanceTo(at('armL')) * c.scale; f.L2 = at('handL').distanceTo(at('foreL')) * c.scale;
   f.palm = Math.abs(c.joints.f1L[0] - c.joints.handL[0]) * c.scale;
   f.fan = new T3.Group(); g.add(f.fan);
   f.gun = revolver(); f.gun.scale.setScalar(1.15); g.add(f.gun);
-  const barrel = V(1, 0, 0).applyQuaternion(Q_AIM);
-  f.gunAim = V(-c.temple[0] * c.scale, (c.temple[1] - c.joints.hips[1]) * c.scale + c.hipY, c.temple[2] * c.scale).addScaledVector(barrel, -.42);
+  f.qAim = turn(0, .32, c.tilt ?? .06); const barrel = V(1, 0, 0).applyQuaternion(f.qAim); // tilt：胳膊短的从下往上斜着举
+  f.gunAim = V(-c.temple[0] * c.scale, (c.temple[1] - c.joints.hips[1]) * c.scale + c.hipY, c.temple[2] * c.scale + c.z).addScaledVector(barrel, c.tilt ? -.39 : -.42);
   f.drop = add(b.bone.head, BALL, mat('#a9e4f5', { roughness: .1, emissive: '#3c7f95' }), [0, 0, 0], [.013, .021, .011]); f.drop.visible = false;
   const wood = mat('#4b2a1b'); for (const s of [-1, 0, 1]) add(g, new T3.BoxGeometry(.07, 1.1, .04), wood, [s * .26, -.12, -.42]); add(g, new T3.BoxGeometry(.72, .13, .05), wood, [0, .42, -.42]); // 椅背
   return f;
@@ -175,6 +179,8 @@ function poseFoe(f, dt, t, st) {
   // 眼睛和嘴
   f.blink -= dt; if (f.blink < -.2) f.blink = 1.5 + Math.random() * 3.5;
   const scared = st.aim === f.id && S.phase === 'reveal', o = f.c.open; let want = o + (act === 'call' ? .45 : act === 'safe' ? .3 * arc : my ? -.06 : 0);
+  if (f.c.key === 'sloth' && !act && !my) want *= .5 + .5 * Math.sin(t * .5 + f.seed); // 打瞌睡
+  if (f.c.key === 'sloth' && st.nervous[f.id]) want = .95; // 忽然睁大眼睛：牌不好
   if (dead || scared) want = 0; f.open = mix(f.open ?? o, want, damp(12, dt));
   f.gx += (clamp(yaw - f.hy, -.5, .5) - f.gx) * damp(10, dt); f.gy += ((my ? .3 : 0) - f.gy) * damp(9, dt);
   setLids(f, f.open * (f.blink < 0 && !calm ? 1 - Math.sin(-f.blink / .2 * PI) : 1), f.gx, f.gy);
@@ -185,7 +191,7 @@ function poseFoe(f, dt, t, st) {
   f.g.updateMatrixWorld(true);
   // 枪与双手
   const s = f.aim * f.aim * (3 - 2 * f.aim);
-  f.gun.position.lerpVectors(GUN_REST, f.gunAim, s); f.gun.position.z += Math.sin(s * PI) * .2; f.gun.quaternion.slerpQuaternions(Q_REST, Q_AIM, s);
+  f.gun.position.lerpVectors(GUN_REST, f.gunAim, s); f.gun.position.z += Math.sin(s * PI) * .2; f.gun.quaternion.slerpQuaternions(Q_REST, f.qAim, s);
   const gf = V(1, 0, 0).applyQuaternion(f.gun.quaternion), gu = V(0, 0, 1).applyQuaternion(f.gun.quaternion), grip = GRIP.clone().applyQuaternion(f.gun.quaternion).add(f.gun.position).addScaledVector(gf, -f.palm * .72).addScaledVector(gu, f.palm * .28);
   const a = REST.clone(), F = V(.42, -.04, .9), U = V(0, 1, .05); let c1 = .12, c2 = .3, th = .1;
   if (my) c1 += Math.max(0, Math.sin(t * 7 + f.seed)) * -.35 * live; // 思考时手指敲桌子
@@ -204,8 +210,8 @@ function portraits(list) {
   s.add(new T3.HemisphereLight('#fff4e4', '#4a3640', 1.6)); const l = new T3.DirectionalLight('#ffe6c4', 2.6), r = new T3.DirectionalLight('#7f9cff', 1.8); l.position.set(-1, 1.4, 2); r.position.set(1.6, 1, -1.2); s.add(l, r);
   R.setPixelRatio(1); R.setSize(256, 320, false); R.setClearColor('#2a1a17', 1);
   for (const c of list) {
-    const b = body(c), J = c.joints; s.add(b.root); b.root.rotation.y = -.38; b.root.position.y = -J.head[1]; b.bone.armL.rotation.z = -1.2; b.bone.armR.rotation.z = 1.2; setLids(b, c.open, .25); b.root.updateMatrixWorld(true);
-    const y = c.key === 'rabbit' ? .12 : .06; cam2.position.set(0, y, 2.35); cam2.lookAt(0, y, 0); R.render(s, cam2); c.img = cv.toDataURL('image/jpeg', .86); s.remove(b.root); b.mesh.material.dispose();
+    const b = body(c), J = c.joints; s.add(b.root); dress(c, b.bone); b.root.rotation.y = -.38; b.root.position.y = -J.head[1]; b.bone.armL.rotation.z = -1.2; b.bone.armR.rotation.z = 1.2; setLids(b, c.open, .25); b.root.updateMatrixWorld(true);
+    const y = .05; cam2.position.set(0, y, 2.35); cam2.lookAt(0, y, 0); R.render(s, cam2); c.img = cv.toDataURL('image/jpeg', .86); s.remove(b.root); b.mesh.material.dispose();
   }
   R.setPixelRatio(pr); R.setSize(w / pr, h / pr, false);
 }
@@ -412,7 +418,7 @@ root.Table3D = {
     canvas.addEventListener('pointercancel', () => { down = null; });
     requestAnimationFrame(frame); return true;
   },
-  // 安排入座：list 是 MODELS 里的角色
+  // 安排入座：list 是 tavernCast() 里的角色
   seat(list) {
     foes.forEach(f => scene.remove(f.g)); foes = list.map(makeFoe); foes.forEach(f => scene.add(f.g)); st = null; tableKey = '';
     place(); eye.set(0, eyeY, eyeZ); at.set(0, eyeY - Math.tan(basePitch) * (eyeZ + .4), -.4); look.x = look.y = auto = 0;

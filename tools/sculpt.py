@@ -321,11 +321,11 @@ def refine(pt, V, F, rounds=2):
         F = np.concatenate(out)
     return V, F
 
-def build(key, make=None):
+def build(key, make=None, seated=False):
     m = (make or ALL[key])(); P = m['parts']; out = {k: [] for k in 'VNCJWR'}; I = []; base = 0
     for pt in P:
         V, F = pt.mesh()
-        if make and pt.paint: V, F = refine(pt, V, F)
+        if make and pt.paint: V, F = refine(pt, V, F, 1 if seated else 2)
         N = pt.grad(V); sj, sw, C = pt.skin(V)
         if pt.paint: C = pt.paint(V, C)
         # 环境遮蔽：沿法线方向看离最近的表面有多远
@@ -335,6 +335,8 @@ def build(key, make=None):
         C = C * np.clip(ao, .22, 1)[:, None]
         out['V'].append(V); out['N'].append(N); out['C'].append(C); out['J'].append(sj); out['W'].append(sw); out['R'].append(np.tile([pt.rough * 255, pt.kind], (len(V), 1))); I.append(F + base); base += len(V)
     V, N, C, Jn, W, R = (np.concatenate(out[k]) for k in 'VNCJWR'); I = np.concatenate(I)
+    if seated:  # 牌局里腿在桌子下面，不要
+        I = I[(V[I][:, :, 1] > m['J']['hips'][1] - .06).any(1)]; used, I = np.unique(I, return_inverse=True); I = I.reshape(-1, 3); V, N, C, Jn, W, R = (a[used] for a in (V, N, C, Jn, W, R)); base = len(V)
     lo, hi = V.min(0), V.max(0); W = np.round(W * 255); W[:, 0] += 255 - W.sum(1); assert base < 65536, base
     b = lambda a, t: base64.b64encode(np.ascontiguousarray(a.astype(t)).tobytes()).decode()
     joints = {}

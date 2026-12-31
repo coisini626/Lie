@@ -22,7 +22,10 @@ let back; const cardBack = () => back ??= tex(200, 290, (g, w, h) => { g.fillSty
 function card(suit, n) { const g = new T3.Group(), e = mat('#efe6d0'); add(g, box(.086, .125, .0014), [e, e, e, e, mat('#fff', { map: cardFace(suit, n), roughness: .5 }), mat('#fff', { map: cardBack(), roughness: .5 })]); return g; }
 
 const GAMBLERS = [
-{ key: 'otter', name: '贺三溜', kind: '水獭', job: '荷官', field: '#f3b531', chip: '#0f7473', cm: 118,
+{ key: 'otter',
+  game: { scale: 1.55, hipY: -.31, z: .10, head: .26, temple: [.135, 1.365, 0], slump: .95, bluff: .34, doubt: -.05 },
+  lines: {"play": ["{n} 张 {t}，您看仔细喽。", "手在明处，{n} 张 {t}。", "{n} 张 {t}，童叟无欺。"], "call": ["慢着，这手法我熟。", "骗子！同行别装。"], "safe": ["嘿，溜得快。", "它跟我有交情。"]},
+  name: '贺三溜', kind: '水獭', job: '荷官', field: '#f3b531', chip: '#0f7473', cm: 118,
   line: '「牌在桌上，手在明处，您看仔细喽。」',
   bio: '码头边长大，十二岁就能单爪切牌。规矩背得比谁都熟，也比谁都知道哪条规矩能绕过去。',
   tell: '准备换牌时，尾巴尖会先轻轻一翘。',
@@ -48,7 +51,10 @@ const GAMBLERS = [
     ['配饰', '石头小皮袋', '水獭都有一块心爱的石头，他的这块还能当骰子用。', '#a8663a', 'hips', [.165, .615, .095], [.7, 0, .7]],
     ['配饰', '后腰备用牌', '转过身才看得到：两张 A 别在马甲下摆里。', '#0f6f70', 'hips', [.060, .745, -.165], [.1, 0, -1]],
   ] },
-{ key: 'owl', name: '柳九章', kind: '猫头鹰', job: '账房', field: '#f2a7a0', chip: '#5e2348', cm: 104,
+{ key: 'owl',
+  game: { scale: 1.42, hipY: -.36, z: .11, head: .46, temple: [.190, 1.27, .02], tilt: .62, slump: .85, bluff: .10, doubt: 0 },
+  lines: {"play": ["记上，{n} 张 {t}。", "{n} 张 {t}，账目清楚。", "不多不少，{n} 张 {t}。"], "call": ["这笔账对不上。骗子！", "我算过了，你在说谎。"], "safe": ["六分之一，合理。", "这一膛，先记账上。"]},
+  name: '柳九章', kind: '猫头鹰', job: '账房', field: '#f2a7a0', chip: '#5e2348', cm: 104,
   line: '「你上个月初三还欠两枚铜板，连本带利，三枚。」',
   bio: '管账四十年，酒馆里谁赢谁输、谁赊了几碗汤，全在他那本蓝皮账里。只算账，不劝人。',
   tell: '心里没底时，会把单片眼镜摘下来擦第二遍。',
@@ -82,7 +88,10 @@ const GAMBLERS = [
     ['配饰', '青珠算盘', '红绳挂在腰上，走路会响，熟客一听就知道该结账了。', '#2f8f76', 'hips', [.245, .470, .155], [.85, 0, .55]],
     ['配饰', '后腰钥匙圈', '钱柜、酒窖、后门三把，睡觉也不离身。', '#e3b84e', 'hips', [-.090, .490, -.220], [-.1, 0, -1]],
   ] },
-{ key: 'hippo', name: '罗大钟', kind: '河马', job: '退役拳手', field: '#f07f5e', chip: '#2f86bd', cm: 187,
+{ key: 'hippo',
+  game: { scale: 1.26, hipY: -.33, z: 0, head: .33, temple: [.160, 1.50, 0], slump: .72, bluff: .16, doubt: -.03 },
+  lines: {"play": ["{n} 张 {t}！看什么看。", "{n} 张 {t}，硬碰硬。", "接好了，{n} 张 {t}。"], "call": ["骗子！上台来说！", "当！回合结束，骗子！"], "safe": ["这点动静，比左勾拳差远了。", "铃还没响，我没倒。"]},
+  name: '罗大钟', kind: '河马', job: '退役拳手', field: '#f07f5e', chip: '#2f86bd', cm: 187,
   line: '「我现在只跟牌动手。……你抖什么？」',
   bio: '擂台上打了十六年，最后一场赢了，下台却只想喝碗热汤。嗓门大，心软，最看不得别人连输。',
   tell: '拿到好牌会不自觉哼起入场曲。',
@@ -103,7 +112,10 @@ const GAMBLERS = [
     ['配饰', '鼻梁创可贴', '不是打架，是开柜门撞的。', '#ecc79a', 'head', [.02, 1.592, .195], [.1, .8, .6]],
     ['配饰', '崩掉的下牙', '右边那颗断在第七回合，他说赢得值。', '#f2e4c4', 'jaw', [-.094, 1.392, .325], [-.4, .1, 1]],
   ] },
-{ key: 'sloth', name: '胡一盹', kind: '树懒', job: '酒保', field: '#a9d3e6', chip: '#4c6b3c', cm: 126,
+{ key: 'sloth',
+  game: { scale: 1.50, hipY: -.32, z: .07, head: .26, temple: [.142, 1.30, 0], slump: .95, bluff: .22, doubt: -.09 },
+  lines: {"play": ["哈欠……{n} 张……{t}。", "嗯……{n} 张 {t}……吧。", "{n} 张 {t}。我先眯会儿。"], "call": ["骗……子……", "我是困，不是瞎。骗子。"], "safe": ["……刚才响了吗？", "没事……接着睡。"]},
+  name: '胡一盹', kind: '树懒', job: '酒保', field: '#a9d3e6', chip: '#4c6b3c', cm: 126,
   line: '「你的酒……好了。……哦，那是昨天点的。」',
   bio: '一杯酒要调一刻钟，可没人催，因为真的好喝。打着瞌睡也能听见谁的杯子空了。',
   tell: '忽然睁大眼睛，就是牌不好。',
@@ -133,4 +145,6 @@ const GAMBLERS = [
   ] },
 ];
 root.GAMBLER_INFO = GAMBLERS;
+// 牌局用的角色：网格 + 名字、台词、坐姿和出牌性格
+root.tavernCast = () => GAMBLERS.map(c => ({ ...root.GAMBLERS[c.key], name: c.name, job: c.kind + c.job, lines: c.lines, props: c.props, ...c.game }));
 })(self);
