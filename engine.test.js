@@ -78,3 +78,19 @@ test('电脑对战 3000 局都能正常结束', () => {
   console.log({ wins, 质疑成功率: (lies / calls).toFixed(2), 平均轮数: (rounds / 3000).toFixed(1) });
   assert.ok(wins.every(w => w > 300));
 });
+
+test('2 到 8 人：发牌正确，整局能正常结束', () => {
+  for (let n = 2; n <= 8; n++) for (let g = 0; g < 150; g++) {
+    const r = seeded(g * 10 + n), S = E.newGame(r, g % n, n);
+    assert.ok(S.players.every(p => p.hand.length === 5));
+    assert.equal(S.decks, n > 4 ? 2 : 1);
+    if (n === 8) assert.equal(S.players.flatMap(p => p.hand).filter(c => c === 'J').length, 4);
+    let steps = 0;
+    while (S.phase !== 'over') {
+      assert.ok(++steps < 3000);
+      if (S.phase === 'turn') { const d = E.decide(E.view(S, S.turn), r); d.call ? E.call(S, S.turn) : E.play(S, S.turn, d.play); }
+      else if (S.phase === 'reveal') E.pull(S); else E.nextRound(S, r);
+    }
+    assert.equal(S.players.filter(p => p.alive).length, 1);
+  }
+});

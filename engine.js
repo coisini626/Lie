@@ -16,11 +16,12 @@
     return a;
   }
 
-  function newGame(rng = Math.random, starter = 0) {
+  // n：总人数（含你），2–8 人
+  function newGame(rng = Math.random, starter = 0, n = 4) {
     const S = {
       round: 0, phase: 'turn', table: null, turn: starter,
       last: null, plays: [], result: null, shot: null, winner: null,
-      players: [0, 1, 2, 3].map(id => ({
+      players: Array.from({ length: n }, (_, id) => ({
         id, alive: true, hand: [], playedGood: 0, shots: 0,
         bullet: Math.floor(rng() * CHAMBERS), // 开局装弹，之后不再转轮
         seen: { lies: 0, truths: 0 },         // 被翻牌的公开记录
@@ -31,7 +32,8 @@
   }
 
   function deal(S, starter, rng) {
-    const deck = shuffle(DECK, rng);
+    S.decks = Math.ceil(alive(S).length * HAND / DECK.length); // 超过 4 人用两副牌
+    const deck = shuffle(Array(S.decks).fill(DECK).flat(), rng);
     S.round++;
     S.table = RANKS[Math.floor(rng() * RANKS.length)];
     S.players.forEach(p => { p.hand = p.alive ? deck.splice(0, HAND) : []; p.playedGood = 0; });
@@ -39,8 +41,9 @@
   }
 
   function nextFrom(S, id, ok) {
-    for (let k = 1; k <= 4; k++) {
-      const p = S.players[(id + k) % 4];
+    const n = S.players.length;
+    for (let k = 1; k <= n; k++) {
+      const p = S.players[(id + k) % n];
       if (p.alive && ok(p)) return p.id;
     }
     return null;
@@ -97,7 +100,7 @@
   function view(S, id) {
     const me = S.players[id];
     return {
-      id, table: S.table, hand: me.hand.slice(), playedGood: me.playedGood, shots: me.shots,
+      id, table: S.table, hand: me.hand.slice(), playedGood: me.playedGood, shots: me.shots, decks: S.decks,
       mustCall: mustCall(S), plays: S.plays.map(x => ({ ...x })),
       last: S.last && { p: S.last.p, n: S.last.cards.length },
       others: S.players.map(p => ({ alive: p.alive, cards: p.hand.length, shots: p.shots, seen: { ...p.seen } })),
@@ -116,9 +119,10 @@
     const { p, n } = v.last, held = v.others[p].cards + n;
     const earlier = v.plays.slice(0, -1).filter(x => x.p !== v.id).reduce((s, x) => s + x.n, 0);
     const mine = v.hand.filter(c => isGood(c, v.table)).length + v.playedGood;
-    if (n > 8 - mine) return 1;
-    const good = Math.max(0, Math.round(8 - mine - .55 * earlier));
-    const pool = Math.max(held, 15 - earlier);
+    const all = 8 * v.decks; // 每副牌 6 张本轮牌 + 2 张小丑
+    if (n > all - mine) return 1;
+    const good = Math.max(0, Math.round(all - mine - .55 * earlier));
+    const pool = Math.max(held, DECK.length * v.decks - HAND - earlier);
     let has = 0;
     for (let k = n; k <= held; k++) has += choose(good, k) * choose(pool - good, held - k) / choose(pool, held);
     const { lies, truths } = v.others[p].seen;
@@ -126,8 +130,7 @@
     return 1 - Math.min(1, has) * honest;
   }
 
-  function decide(v, rng = Math.random) {
-    const style = STYLES[v.id] || STYLES[1];
+  function decide(v, rng = Math.random, style = STYLES[v.id] || STYLES[1]) {
     const good = [], bad = [];
     v.hand.forEach((c, i) => (isGood(c, v.table) ? good : bad).push(i));
     if (v.mustCall) return { call: true };

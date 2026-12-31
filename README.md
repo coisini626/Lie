@@ -1,11 +1,13 @@
 # 骗子酒馆
 
-第一人称 3D 单机网页小游戏：你和三个电脑对手围桌出牌、说谎、互相质疑，输的人对自己扣动扳机，活到最后的获胜。
+第一人称 3D 单机网页小游戏：你和 1–4 个电脑对手围桌出牌、说谎、互相质疑，输的人对自己扣动扳机，活到最后的获胜。
 
 **运行**：直接用浏览器打开 `index.html`，不需要安装任何东西。
 
 - `index.html`：界面、流程、音效
 - `scene.js`：3D 牌桌、角色、手牌和镜头
+- `models.js`：四个 3D 角色（老朱、阿牛、兔小姐、虎爷）的网格和骨骼，由脚本生成
+- `tools/sculpt.py`：角色雕刻脚本，改完运行 `python3 tools/sculpt.py`（需要 numpy、scikit-image、fast-simplification）；角色造型参考了《Liar's Bar》，仅供个人娱乐
 - `three.min.js`：three.js 0.160.0（MIT 许可），已随仓库附带，可离线运行
 - `engine.js`：规则和电脑玩家的决策（电脑看不到你的手牌）
 - `engine.test.js`：规则测试，运行 `node --test`
