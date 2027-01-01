@@ -304,17 +304,17 @@ function makeMine() {
 // 按人数和画面宽高比安排桌子大小、镜头和座位
 function place() {
   const dom = R.domElement; W = dom.clientWidth || 1; H = dom.clientHeight || 1; R.setSize(W, H, false);
-  // 四人一桌，坐成十字：你在这头，一位在正对面，另外两位在左右两侧互相对着
-  const a = W / H, n = foes.length, tall = a < 1; cam.aspect = a; cam.userData.fov = tall ? 74 : clamp(mix(66, 57, (a - 1.2) / .8), 57, 66); basePitch = tall ? .42 : .36;
-  RIM = tall ? 1.2 : 1.34; const SR = RIM + .45, side = tall ? .98 : PI / 2; // 竖屏太窄，左右两位往里坐一点才看得见
-  eyeY = tall ? 1.42 : 1.36; eyeZ = RIM + (tall ? 2.35 : 1.3); HEART.z = -.12 * RIM; roomG.position.z = 1.55 - RIM - .5; tableG.scale.set(RIM / 1.55, 1, RIM / 1.55);
+  // 四人一桌，坐成十字：你也坐在桌边，一位在正对面，另外两位侧身正对桌心，各占屏幕一边
+  const a = W / H, n = foes.length, tall = a < 1; cam.aspect = a; cam.userData.fov = tall ? 78 : clamp(2 * Math.atan(1.1 / a) * 180 / PI, 52, 76); basePitch = tall ? .36 : .33;
+  RIM = tall ? 1.2 : 1.34; const SR = RIM + .45, side = tall ? 1.15 : PI / 2; // 竖屏太窄，左右两位往里坐一点才看得见
+  eyeY = tall ? 1.42 : 1.22; eyeZ = RIM + (tall ? 2.75 : .95); HEART.z = -.12 * RIM; roomG.position.z = 1.55 - RIM - .5; tableG.scale.set(RIM / 1.55, 1, RIM / 1.55);
   halfView = Math.atan(Math.tan(cam.userData.fov * PI / 360) * a);
   const seats = n === 1 ? [0] : n === 2 ? [-side * .7, side * .7] : [-side, 0, side];
   foes.forEach((f, i) => {
     const q = seats[i], x = Math.sin(q) * SR, z = -Math.cos(q) * SR;
-    f.g.position.set(x, 0, z); f.g.rotation.y = mix(-q, Math.atan2(-x, eyeZ - z), .22); f.g.updateMatrixWorld(true);
+    f.g.position.set(x, 0, z); f.g.rotation.y = -q; f.g.updateMatrixWorld(true);
   });
-  myGun.position.set(Math.min(.62, halfView * .9), .045, eyeZ - 1.68);
+  myGun.position.set(tall ? .36 : .74, .045, tall ? .5 : .62);
 }
 function setHand(cards, isGood, sel, active) {
   const key = cards.join('') + '|' + cards.map(isGood).join();
@@ -362,11 +362,11 @@ function frame() {
   // 镜头
   const wantEye = V(0, eyeY, eyeZ), wantAt = V(0, eyeY - Math.tan(basePitch) * (eyeZ + .4), -.4); let zoom = 1;
   if (S.phase === 'reveal' && st.aim == null) { wantEye.set(0, 1.12, HEART.z + (portrait ? 2.05 : 1.75)); wantAt.set(0, .1, HEART.z - .05); }
-  if (st.aim) { const f = foes[st.aim - 1], h = f.g.localToWorld(V(-.16, .58, 0)); wantEye.lerp(h, .3); wantEye.y = eyeY - .15; wantAt.copy(h); zoom = portrait ? .72 : .78; }
+  if (st.aim) { const f = foes[st.aim - 1], h = f.g.localToWorld(V(-.16, .58, 0)); wantEye.copy(f.g.localToWorld(V(-.75, 1.0, portrait ? 2.9 : 2.3))); wantAt.copy(h); zoom = portrait ? .72 : .78; } // 绕到他正前方，枪和脸都看得见
   const c = damp(4, dt); eye.lerp(wantEye, c); at.lerp(wantAt, c); fovK = mix(fovK, zoom, c);
   // 行动的人在画面外时，镜头自动转过去；轮到你时转向刚出牌的人
   const who = S.phase === 'turn' && st.aim == null ? (S.turn || S.last?.p) : 0; let pan = 0;
-  if (who) { const g = foes[who - 1].g.position, q = Math.atan2(-g.x, eyeZ - g.z), room = halfView * .62; pan = Math.sign(q) * Math.max(0, Math.abs(q) - room); if (!S.turn) pan = clamp(pan, -halfView * .75, halfView * .75); }
+  if (who) { const g = foes[who - 1].g.position, q = Math.atan2(-g.x, eyeZ - g.z), room = halfView * .86; pan = Math.sign(q) * Math.max(0, Math.abs(q) - room); if (!S.turn) pan = clamp(pan, -halfView * .75, halfView * .75); }
   auto = mix(auto, pan, damp(3, dt));
   look.idle += dt; if (look.idle > 2.5) { look.x *= 1 - damp(3, dt); look.y *= 1 - damp(3, dt); }
   shake *= 1 - damp(6, dt); const j = () => calm ? 0 : (Math.random() - .5) * shake;
